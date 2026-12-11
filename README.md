@@ -505,7 +505,7 @@ PyBreeze/
 | `paramiko` (5.1.0) | SSH client support |
 | `jupyterlab` (4.6.6), `jupyter_server` (2.21.1) | Integrated notebook environment |
 | `requests` (2.34.2), `urllib3` (2.8.0) | The HTTP requests of the built-in tools and the AI panels |
-| `cryptography` (50.0.2) | Reading SSH private keys |
+| `cryptography` (51.0.0) | Reading SSH private keys |
 | `gitpython` (3.1.60 or later) | The editor's Git features |
 
 ### Development

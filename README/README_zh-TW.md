@@ -504,7 +504,7 @@ PyBreeze/
 | `paramiko`（5.1.0） | SSH 用戶端支援 |
 | `jupyterlab`（4.6.6）、`jupyter_server`（2.21.1） | 整合的筆記本環境 |
 | `requests`（2.34.2）、`urllib3`（2.8.0） | 內建工具與 AI 面板的 HTTP 請求 |
-| `cryptography`（50.0.2） | 讀取 SSH 私鑰 |
+| `cryptography`（51.0.0） | 讀取 SSH 私鑰 |
 | `gitpython`（3.1.60 以上） | 編輯器的 Git 功能 |
 
 ### 開發
