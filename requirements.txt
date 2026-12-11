@@ -31,7 +31,7 @@ jupyter_server==2.21.1
 # The four the code imports directly, which used to arrive only through other packages
 requests==2.34.2
 urllib3==2.8.0
-cryptography==50.0.2
+cryptography==51.0.0
 # 3.1.60 修掉 diff API 的 --no-index 可讀任意路徑（CVE-2026-87818）
 # 3.1.60 fixes the diff API's --no-index reading any path (CVE-2026-87818)
 gitpython>=3.1.60
