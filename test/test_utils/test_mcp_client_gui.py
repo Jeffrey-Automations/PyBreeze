@@ -1216,6 +1216,9 @@ def test_with_a_yes_it_is_connected_and_its_tools_are_called(app, home, answers,
         assert gui.tools_panel.result_view.toPlainText() == "over http"
         # Asked once for the tab: connecting again does not ask again
         gui.disconnect_server()
+        # The tab ends the old session on a thread of its own, and the fake server gives every
+        # session the same id: a DELETE that came after the new session started would end it too
+        _until(http_server.deleted.is_set)
         _connected(gui)
         assert len(answers.asked) == 1
     finally:

@@ -217,6 +217,8 @@ class TestTheSession:
         try:
             client = _connected(server.url, headers=headers)
             client.list_tools()
+            # The notification is posted on a thread of its own: let it arrive before the DELETE
+            _until(lambda: server.seen("notifications/initialized"))
             client.close()
         finally:
             server.close()
@@ -227,6 +229,8 @@ class TestTheSession:
 
     def test_closing_ends_the_session_on_the_server(self, server):
         client = _connected(server.url)
+        # The notification is posted on a thread of its own: let it arrive before the DELETE
+        _until(lambda: server.seen("notifications/initialized"))
 
         client.close()
 
