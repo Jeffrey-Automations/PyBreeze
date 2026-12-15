@@ -19,4 +19,9 @@ sphinx-rtd-theme
 build
 twine
 # 打包成執行檔用（exe/build_nuitka.py）/ Builds the executable (exe/build_nuitka.py)
-nuitka==4.3.5
+nuitka==4.4.1
+# Nuitka 4.4.x 的 glfw 外掛不認得 PyOpenGL 4 的 'angle' 平台，打包會失敗；PyOpenGL 經由 je_editor -> frontengine 進來，先限制在 4 以下。
+# Nuitka 4.4.x's glfw plugin does not know PyOpenGL 4's 'angle' platform and aborts the build; PyOpenGL comes in
+# through je_editor -> frontengine, so keep it below 4 for now.
+PyOpenGL<4
+PyOpenGL_accelerate<4
