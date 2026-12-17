@@ -62,23 +62,23 @@ PyBreeze covers the full spectrum of automation testing out of the box:
 
 | Dimension | Module | What it does |
 |---|---|---|
-| **API** | [APITestka](https://github.com/Integration-Automation/APITestka) | RESTful testing with request builders, response analyzers, mock servers and assertions |
-| **Web** | [WebRunner](https://github.com/Integration-Automation/WebRunner) | Browser-driven interaction and testing with driver and locator integration |
-| **GUI** | [AutoControl](https://github.com/Integration-Automation/AutoControlGUI) | Desktop automation via image recognition, coordinates, keyboard/mouse control and recording |
-| **Load** | [LoadDensity](https://github.com/Integration-Automation/LoadDensity) | High-concurrency performance testing for stability under pressure |
+| **API** | [APITestka](https://github.com/Jeffrey-Automations/APITestka) | RESTful testing with request builders, response analyzers, mock servers and assertions |
+| **Web** | [WebRunner](https://github.com/Jeffrey-Automations/WebRunner) | Browser-driven interaction and testing with driver and locator integration |
+| **GUI** | [AutoControl](https://github.com/Jeffrey-Automations/AutoControlGUI) | Desktop automation via image recognition, coordinates, keyboard/mouse control and recording |
+| **Load** | [LoadDensity](https://github.com/Jeffrey-Automations/LoadDensity) | High-concurrency performance testing for stability under pressure |
 
 Plus:
 
-- **File Automation** — file and directory operations via [automation-file](https://github.com/Integration-Automation/FileAutomation)
-- **Mail Automation** — report delivery via [MailThunder](https://github.com/Integration-Automation/MailThunder)
-- **Test Framework** — YAML-driven execution via [TestPioneer](https://github.com/Integration-Automation/TestPioneer)
+- **File Automation** — file and directory operations via [automation-file](https://github.com/Jeffrey-Automations/FileAutomation)
+- **Mail Automation** — report delivery via [MailThunder](https://github.com/Jeffrey-Automations/MailThunder)
+- **Test Framework** — YAML-driven execution via [TestPioneer](https://github.com/Jeffrey-Automations/TestPioneer)
 
 Each module gets the same menu shape: **Run** (single script, batch directory, with or without an emailed report), **Help** (docs and GitHub open as in-IDE browser tabs), **Project** (scaffold a template directory), and where available a native GUI tab.
 
 ### IDE core
 
 - **Automation keyword sets** — the `AT_*` / GUI / Web / Load keyword sets are registered for `.json`, and TestPioneer's schema for `.yml` and `.yaml`, on top of JEditor's language support. JEditor does not colour them yet: it highlights those files with its own rules for the suffix, which leave registered keywords out
-- **Code editor** — built on [JEditor](https://github.com/Integration-Automation/JEDITOR): tabs, project tree, format checker, debugger, variable inspector (the IPython console's variables, or a paused debugger's locals), terminal and a git client pane
+- **Code editor** — built on [JEditor](https://github.com/lightweight-editor/JEDITOR): tabs, project tree, format checker, debugger, variable inspector (the IPython console's variables, or a paused debugger's locals), terminal and a git client pane
 - **Navigation panel** — a view of the side bar, with its own icon in the activity bar, lists what the menus hold as one tree (Automation, Tools, Settings): type in its box to find a tool or a command by name, then press Enter or double-click to open it. It is the view shown on a first start; the activity bar or **View ▸ Navigation** switches to it, and the view left open is the one shown at the next start
 - **Fits a small screen** — a tool tab never asks for more than 60 font heights of width: a row of buttons too long for the tab wraps onto the next line instead of pushing the window wider than the display
 - **Script execution** — single or batch, each run in a window of its own with a Stop button (Run ▸ Stop All Program stops them all), which asks whether to stop the run when it is closed while the run goes on; action files are passed by path, and a script from the tab in front that is too long for a Windows command line (~32 KB) goes through a temporary file
@@ -378,7 +378,7 @@ pip install pybreeze_dev
 ### From source
 
 ```bash
-git clone https://github.com/Integration-Automation/PyBreeze.git
+git clone https://github.com/Jeffrey-Automations/PyBreeze.git
 cd PyBreeze
 pip install -r requirements.txt
 ```
