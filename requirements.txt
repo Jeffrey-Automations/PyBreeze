@@ -26,7 +26,7 @@ test_pioneer>=0.1.34
 # upgrade is reviewed one at a time (see Security › Dependencies in CLAUDE.md)
 paramiko==5.1.0
 jupyterlab==4.6.7
-jupyter_server==2.21.1
+jupyter_server==2.21.2
 # 程式直接匯入、原本只靠別的套件順便帶進來的四個
 # The four the code imports directly, which used to arrive only through other packages
 requests==2.34.2
