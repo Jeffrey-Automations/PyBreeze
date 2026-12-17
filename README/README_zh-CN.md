@@ -62,23 +62,23 @@ PyBreeze 开箱即用，涵盖自动化测试的完整范围：
 
 | 维度 | 模块 | 功能 |
 |---|---|---|
-| **API** | [APITestka](https://github.com/Integration-Automation/APITestka) | RESTful 测试，包含请求构建器、响应分析器、Mock 服务器与断言 |
-| **Web** | [WebRunner](https://github.com/Integration-Automation/WebRunner) | 由浏览器驱动的交互与测试，集成驱动程序与元素定位器 |
-| **GUI** | [AutoControl](https://github.com/Integration-Automation/AutoControlGUI) | 桌面自动化：图像识别、坐标、键盘／鼠标控制与录制 |
-| **Load** | [LoadDensity](https://github.com/Integration-Automation/LoadDensity) | 高并发性能测试，检验系统在压力下的稳定性 |
+| **API** | [APITestka](https://github.com/Jeffrey-Automations/APITestka) | RESTful 测试，包含请求构建器、响应分析器、Mock 服务器与断言 |
+| **Web** | [WebRunner](https://github.com/Jeffrey-Automations/WebRunner) | 由浏览器驱动的交互与测试，集成驱动程序与元素定位器 |
+| **GUI** | [AutoControl](https://github.com/Jeffrey-Automations/AutoControlGUI) | 桌面自动化：图像识别、坐标、键盘／鼠标控制与录制 |
+| **Load** | [LoadDensity](https://github.com/Jeffrey-Automations/LoadDensity) | 高并发性能测试，检验系统在压力下的稳定性 |
 
 此外还有：
 
-- **文件自动化** — 通过 [automation-file](https://github.com/Integration-Automation/FileAutomation) 进行文件与目录操作
-- **邮件自动化** — 通过 [MailThunder](https://github.com/Integration-Automation/MailThunder) 投递报告
-- **测试框架** — 通过 [TestPioneer](https://github.com/Integration-Automation/TestPioneer) 进行 YAML 驱动的执行
+- **文件自动化** — 通过 [automation-file](https://github.com/Jeffrey-Automations/FileAutomation) 进行文件与目录操作
+- **邮件自动化** — 通过 [MailThunder](https://github.com/Jeffrey-Automations/MailThunder) 投递报告
+- **测试框架** — 通过 [TestPioneer](https://github.com/Jeffrey-Automations/TestPioneer) 进行 YAML 驱动的执行
 
 每个模块的菜单结构都相同：**Run**（单个脚本、整个目录批量运行，可选择是否以邮件发送报告）、**Help**（文档与 GitHub 以 IDE 内的浏览器标签页打开）、**Project**（生成模板目录），有原生 GUI 的模块还会提供一个 GUI 标签页。
 
 ### IDE 核心
 
 - **自动化关键字集** — 在 JEditor 的语言支持之上，为 `.json` 注册了 `AT_*` / GUI / Web / Load 关键字集，为 `.yml` 和 `.yaml` 注册了 TestPioneer 的结构定义。JEditor 目前还不会为它们着色：它用自己针对这些扩展名的规则高亮，不会用到注册的关键字
-- **代码编辑器** — 基于 [JEditor](https://github.com/Integration-Automation/JEDITOR) 构建：标签页、项目树、格式检查、调试器、变量查看器（IPython 控制台的变量，或暂停中的调试器的局部变量）、终端以及 git 客户端面板
+- **代码编辑器** — 基于 [JEditor](https://github.com/lightweight-editor/JEDITOR) 构建：标签页、项目树、格式检查、调试器、变量查看器（IPython 控制台的变量，或暂停中的调试器的局部变量）、终端以及 git 客户端面板
 - **导航面板** — 侧边栏的一个面板，在活动栏有自己的图标，把菜单里的功能列成一棵树（自动化、工具、设置）：在搜索框输入名称即可找到工具或命令，按 Enter 或双击即可打开。第一次启动时显示的就是它；从活动栏或 **视图 ▸ Navigation** 切换到它，退出时打开着哪个面板，下次启动就显示哪个
 - **小屏幕也放得下** — 工具标签页需要的宽度不会超过 60 个字高：一行按钮放不下时会换到下一行，而不是把窗口撑得比屏幕还宽
 - **脚本执行** — 单个或批量运行，每次运行都有自己的窗口和 Stop 按钮（Run ▸ Stop All Program 会全部停止），运行中关闭窗口时会先询问是否停止；动作文件以路径传入，而前台标签页中的脚本若超出 Windows 命令行的长度上限（约 32 KB），会改经临时文件传递
@@ -377,7 +377,7 @@ pip install pybreeze_dev
 ### 从源码安装
 
 ```bash
-git clone https://github.com/Integration-Automation/PyBreeze.git
+git clone https://github.com/Jeffrey-Automations/PyBreeze.git
 cd PyBreeze
 pip install -r requirements.txt
 ```

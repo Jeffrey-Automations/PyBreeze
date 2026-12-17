@@ -62,23 +62,23 @@ PyBreeze 開箱即用，涵蓋自動化測試的完整範疇：
 
 | 維度 | 模組 | 功能 |
 |---|---|---|
-| **API** | [APITestka](https://github.com/Integration-Automation/APITestka) | RESTful 測試，內建請求建構器、回應分析器、Mock 伺服器與斷言 |
-| **Web** | [WebRunner](https://github.com/Integration-Automation/WebRunner) | 以瀏覽器驅動的互動與測試，整合驅動程式與元素定位器 |
-| **GUI** | [AutoControl](https://github.com/Integration-Automation/AutoControlGUI) | 桌面自動化，支援圖像辨識、座標、鍵盤／滑鼠控制與錄製 |
-| **Load** | [LoadDensity](https://github.com/Integration-Automation/LoadDensity) | 高併發效能測試，檢驗系統在壓力下的穩定性 |
+| **API** | [APITestka](https://github.com/Jeffrey-Automations/APITestka) | RESTful 測試，內建請求建構器、回應分析器、Mock 伺服器與斷言 |
+| **Web** | [WebRunner](https://github.com/Jeffrey-Automations/WebRunner) | 以瀏覽器驅動的互動與測試，整合驅動程式與元素定位器 |
+| **GUI** | [AutoControl](https://github.com/Jeffrey-Automations/AutoControlGUI) | 桌面自動化，支援圖像辨識、座標、鍵盤／滑鼠控制與錄製 |
+| **Load** | [LoadDensity](https://github.com/Jeffrey-Automations/LoadDensity) | 高併發效能測試，檢驗系統在壓力下的穩定性 |
 
 此外還有：
 
-- **檔案自動化** — 透過 [automation-file](https://github.com/Integration-Automation/FileAutomation) 進行檔案與目錄操作
-- **郵件自動化** — 透過 [MailThunder](https://github.com/Integration-Automation/MailThunder) 寄送報告
-- **測試框架** — 透過 [TestPioneer](https://github.com/Integration-Automation/TestPioneer) 以 YAML 驅動執行
+- **檔案自動化** — 透過 [automation-file](https://github.com/Jeffrey-Automations/FileAutomation) 進行檔案與目錄操作
+- **郵件自動化** — 透過 [MailThunder](https://github.com/Jeffrey-Automations/MailThunder) 寄送報告
+- **測試框架** — 透過 [TestPioneer](https://github.com/Jeffrey-Automations/TestPioneer) 以 YAML 驅動執行
 
 每個模組的選單結構都一樣：**Run**（單一腳本、整個目錄批次執行，可選擇是否寄出報告郵件）、**Help**（文件與 GitHub 頁面以 IDE 內的瀏覽器分頁開啟）、**Project**（建立範本目錄），以及在有提供時的原生 GUI 分頁。
 
 ### IDE 核心
 
 - **自動化關鍵字集** — 在 JEditor 的語言支援之上，`AT_*`／GUI／Web／Load 關鍵字集註冊給 `.json`，TestPioneer 的結構描述註冊給 `.yml` 與 `.yaml`。JEditor 目前還不會為它們上色：它用自己針對這些副檔名的規則高亮，不會用到註冊的關鍵字
-- **程式碼編輯器** — 以 [JEditor](https://github.com/Integration-Automation/JEDITOR) 為基礎：分頁、專案樹、格式檢查、除錯器、變數檢視器（IPython 主控台的變數，或暫停中的除錯器的區域變數）、終端機與 git 用戶端面板
+- **程式碼編輯器** — 以 [JEditor](https://github.com/lightweight-editor/JEDITOR) 為基礎：分頁、專案樹、格式檢查、除錯器、變數檢視器（IPython 主控台的變數，或暫停中的除錯器的區域變數）、終端機與 git 用戶端面板
 - **導覽面板** — 側邊欄的一個面板，在活動列有自己的圖示，把選單裡的功能列成一棵樹（自動化、工具、設定）：在搜尋框輸入名稱就能找到工具或指令，按 Enter 或按兩下即可開啟。第一次啟動時顯示的就是它；從活動列或 **檢視 ▸ 導覽** 切換到它，離開時開著哪個面板，下次啟動就顯示哪個
 - **小螢幕也放得下** — 工具分頁需要的寬度不會超過 60 個字高：一列按鈕放不下時會換到下一行，而不是把視窗撐得比螢幕還寬
 - **腳本執行** — 單一或批次執行，每次執行都有自己的視窗與 Stop 按鈕（Run ▸ Stop All Program 會全部停止），執行中關閉視窗時會先問要不要停止；動作檔以路徑傳入，而目前分頁中的腳本若超過 Windows 命令列長度上限（約 32 KB），會改用暫存檔傳遞
@@ -377,7 +377,7 @@ pip install pybreeze_dev
 ### 從原始碼安裝
 
 ```bash
-git clone https://github.com/Integration-Automation/PyBreeze.git
+git clone https://github.com/Jeffrey-Automations/PyBreeze.git
 cd PyBreeze
 pip install -r requirements.txt
 ```
