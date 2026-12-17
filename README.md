@@ -449,6 +449,7 @@ PyBreeze/
 │   ├── __init__.py                    # Public API (start_editor, plugin re-exports)
 │   ├── __main__.py                    # Entry point (python -m pybreeze)
 │   ├── extend/
+│   │   ├── language_server/           # Keyword language server (python -m pybreeze.extend.language_server)
 │   │   ├── process_executor/          # Subprocess isolation layer
 │   │   │   ├── python_task_process_manager.py   # TaskProcessManager (core)
 │   │   │   ├── process_executor_utils.py        # build_process / start_process
@@ -461,7 +462,10 @@ PyBreeze/
 │   ├── pybreeze_ui/
 │   │   ├── editor_main/               # Main window + file tree context menu
 │   │   ├── menu/                      # Automation / install / tools / plugin menus
-│   │   ├── tools_gui/                 # cURL, HAR, JWT, diff, regex, … tool tabs
+│   │   ├── navigation/                # Navigation view of the side bar
+│   │   ├── tools_gui/                 # cURL, HAR, JWT, diff, regex, JSON editor, keywords, … tool tabs
+│   │   ├── mcp_gui/                   # MCP Client tab
+│   │   ├── report_gui/                # Report Viewer tab
 │   │   ├── diagram_editor/            # WYSIWYG diagram editor
 │   │   ├── extend_ai_gui/             # CoT review, prompt editors, skill send
 │   │   ├── connect_gui/               # SSH terminal + SFTP tree, AI review client
@@ -469,7 +473,8 @@ PyBreeze/
 │   │   ├── show_code_window/          # CodeWindow (run output)
 │   │   ├── dialog/                    # prthinker settings dialog
 │   │   └── syntax/                    # Automation keyword definitions
-│   └── utils/                         # curl/HAR parsing, headers, JWT, hashing,
+│   └── utils/                         # curl/HAR parsing, headers (and SARIF), JWT, hashing,
+│                                      # MCP client, execution reports, language service,
 │                                      # URL validation, logging, exceptions, …
 ├── exe/                               # Standalone launcher & the Nuitka build script
 ├── docs/                              # Sphinx documentation source; updates/ is the change log
@@ -503,9 +508,9 @@ PyBreeze/
 | `automation-file` | File operation automation |
 | `test_pioneer` (0.1.34 or later) | YAML-based test framework |
 | `paramiko` (5.1.0) | SSH client support |
-| `jupyterlab` (4.6.6), `jupyter_server` (2.21.1) | Integrated notebook environment |
+| `jupyterlab` (4.6.7), `jupyter_server` (2.21.1) | Integrated notebook environment |
 | `requests` (2.34.2), `urllib3` (2.8.0) | The HTTP requests of the built-in tools and the AI panels |
-| `cryptography` (51.0.0) | Reading SSH private keys |
+| `cryptography` (51.0.1) | Reading SSH private keys |
 | `gitpython` (3.1.60 or later) | The editor's Git features |
 
 ### Development
