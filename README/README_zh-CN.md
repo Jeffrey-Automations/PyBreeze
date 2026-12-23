@@ -444,7 +444,7 @@ PyBreeze 的日志写在 `~/.pybreeze/logs/PyBreeze.log`：UTF-8，每次运行�
 | **WebRunner** | 浏览器驱动集成、元素定位与交互、Web 测试脚本、报告 |
 | **LoadDensity** | 并发请求模拟、性能指标、压力场景管理、报告 |
 | **MailThunder** | SMTP 发送、HTML 报告投递、附件、环境变量配置 |
-| **TestPioneer** | YAML 测试定义、模板生成、结构化执行；**Run TestPioneer YAML and Open Report** 会把这次运行显示在报告查看器，**Validate TestPioneer YAML** 只检查流程、不运行；`Install ▸ Automation ▸ Install TestPioneer` 可安装或升级（需要 0.1.38 及以上） |
+| **TestPioneer** | YAML 测试定义、模板生成、结构化执行；**Run TestPioneer YAML and Open Report** 会把这次运行显示在报告查看器，**Validate TestPioneer YAML** 只检查流程、不运行；`Install ▸ Automation ▸ Install TestPioneer` 可连同它的 runner 一起安装或升级（需要 0.1.38 及以上） |
 | **File Automation** | 自动化文件与目录操作、批量处理 |
 | **prthinker** | 对文件或 Pull Request 进行思维链代码审查；设置保存在 `~/.pybreeze/prthinker_setting.json`；通过 `Install ▸ Automation ▸ Install prthinker` 从它自己的源码文件夹安装（需要 Python 3.12+） |
 

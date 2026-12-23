@@ -304,7 +304,9 @@ MCP Client → Calls → Open in Report Viewer → ReportViewerGUI.show_report(M
   TestPioneer runs through the same manager's `start_module_process`
   (`extend/process_executor/test_pioneer/`) as `python -m test_pioneer -e <yaml>`,
   `run <yaml> --report_formats json,html,junit --report_path <folder>` (the report viewer then opens
-  `<folder>/testpioneer-junit.xml`) and `validate <yaml>`.
+  `<folder>/testpioneer-junit.xml`) and `validate <yaml>`. The Install menu asks for `test_pioneer[all]`:
+  from TestPioneer 1.0 on, an installation without extras brings no runner. The distribution names the
+  runner packages itself and needs no extra.
 - **TestPioneer's description of a workflow** (0.1.38 or later): the language service and the highlighter ask
   the installed TestPioneer in a child process (`utils/language_service/workflow_probe.py`). They rely on
   `schema` printing a JSON Schema whose `properties`, `items`, `enum`, `description`, `$defs` and
