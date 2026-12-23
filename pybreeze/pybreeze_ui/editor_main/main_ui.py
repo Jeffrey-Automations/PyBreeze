@@ -27,7 +27,7 @@ from je_editor import (
 from je_editor.pyside_ui.main_ui.dock.destroy_dock import DestroyDock
 from je_editor.pyside_ui.main_ui.save_settings.user_setting_file import user_setting_dict
 
-from pybreeze.extend.language_server.launch import ACTION_SCRIPT_SUFFIX, offer_to_jeditor
+from pybreeze.extend.language_server.launch import SERVED_SUFFIXES, offer_to_jeditor
 from pybreeze.extend.process_executor.python_task_process_manager import default_interpreter
 from pybreeze.extend_multi_language.update_language_dict import update_language_dict
 from pybreeze.pybreeze_ui.code_result_logs import show_only_warnings_in_code_result
@@ -38,8 +38,8 @@ from pybreeze.pybreeze_ui.menu.build_menubar import add_menu_to_menubar
 from pybreeze.pybreeze_ui.navigation.navigation_panel import NAVIGATION_VIEW, NavigationPanel
 from pybreeze.pybreeze_ui.navigation.navigation_model import build_navigation
 from pybreeze.pybreeze_ui.show_code_window.code_window import CodeWindow
-from pybreeze.pybreeze_ui.syntax.syntax_extend import \
-    syntax_extend_package
+from pybreeze.pybreeze_ui.syntax.syntax_extend import syntax_extend_package
+from pybreeze.pybreeze_ui.syntax.workflow_keywords import WorkflowKeywords
 from pybreeze.utils.logging.logger import pybreeze_logger
 
 
@@ -164,7 +164,8 @@ class PyBreezeMainWindow(EditorMain):
         # Navigation: what the menus hold, as a tree that stays in view
         self._add_navigation()
 
-        # Action scripts are completed and checked from the installed frameworks' keywords
+        # Action scripts and workflows are completed and checked from what the installed frameworks say
+        self._workflow_keywords = WorkflowKeywords(self)
         self._offer_language_server()
 
         # Tab
@@ -200,24 +201,27 @@ class PyBreezeMainWindow(EditorMain):
             workbench.show_view(NAVIGATION_VIEW)
 
     def _offer_language_server(self) -> None:
-        """Have the editors ask PyBreeze's language server about JSON files.
+        """Have the editors ask PyBreeze's language server about JSON and YAML files.
 
         The server reads the keywords of the frameworks installed for the
         interpreter the scripts run with. It is offered as the IDE starts and
         again whenever another interpreter is chosen (the ``python_compiler``
         setter): the server's command names the interpreter, so the editors
-        holding a JSON file leave the old server for a new one. The editors
+        holding such a file leave the old server for a new one. The editors
         JEditor restored looked for a server while it was building them,
         before this one was on offer: they look again the same way. Starting a
-        server is a ``QProcess``; nothing here waits for it.
+        server is a ``QProcess``; nothing here waits for it. The keys coloured
+        in a workflow are the same interpreter's.
         """
         self._language_server_offered = True
-        offer_to_jeditor(self._script_interpreter(), language_wrapper.language)
+        interpreter = self._script_interpreter()
+        offer_to_jeditor(interpreter, language_wrapper.language)
+        self._workflow_keywords.ask(interpreter)
         for index in range(self.tab_widget.count()):
             widget = self.tab_widget.widget(index)
             if not isinstance(widget, EditorWidget) or widget.code_edit.current_file is None:
                 continue
-            if Path(str(widget.code_edit.current_file)).suffix.lower() == ACTION_SCRIPT_SUFFIX:
+            if Path(str(widget.code_edit.current_file)).suffix.lower() in SERVED_SUFFIXES:
                 widget.code_edit.start_language_server()
 
     def _script_interpreter(self) -> str | None:

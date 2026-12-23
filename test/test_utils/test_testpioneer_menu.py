@@ -1,4 +1,4 @@
-"""Running a TestPioneer script from its menu."""
+"""Running, checking and reporting a TestPioneer workflow from its menu."""
 from __future__ import annotations
 
 import os
@@ -46,8 +46,7 @@ def chosen(monkeypatch) -> dict:
 
     monkeypatch.setattr(menu.QFileDialog, "getOpenFileName", staticmethod(get_open_file_name))
     monkeypatch.setattr(menu, "QMessageBox", Message)
-    monkeypatch.setattr(
-        menu, "init_and_start_test_pioneer_process", lambda _window, path: state["ran"].append(path))
+    state["start"] = lambda _window, path: state["ran"].append(path)
     return state
 
 
@@ -57,14 +56,14 @@ def test_either_yaml_extension_runs(app, tmp_path, chosen, name):
     script.write_text("jobs: []", encoding="utf-8")
     chosen["path"] = str(script)
 
-    menu.check_file(None)
+    menu.start_chosen_workflow(None, chosen["start"])
 
     assert chosen["ran"] == [str(script)]
     assert chosen["told"] == 0
 
 
 def test_the_dialog_is_given_the_yaml_filter(app, chosen):
-    menu.check_file(None)
+    menu.start_chosen_workflow(None, chosen["start"])
 
     assert "*.yaml" in chosen["filter"]
     assert "*.yml" in chosen["filter"]
@@ -75,14 +74,14 @@ def test_another_file_is_refused(app, tmp_path, chosen):
     script.write_text("x", encoding="utf-8")
     chosen["path"] = str(script)
 
-    menu.check_file(None)
+    menu.start_chosen_workflow(None, chosen["start"])
 
     assert chosen["ran"] == []
     assert chosen["told"] == 1
 
 
 def test_cancelling_does_nothing(app, chosen):
-    menu.check_file(None)
+    menu.start_chosen_workflow(None, chosen["start"])
 
     assert chosen["ran"] == []
     assert chosen["told"] == 0
@@ -107,3 +106,26 @@ def test_its_help_opens_the_github_page(app, monkeypatch):
         action.trigger()
 
     assert opened == [("https://github.com/Integration-Automation/TestPioneer", "TestPioneer GitHub")]
+
+
+def test_each_entry_starts_what_it_says(app, tmp_path, chosen, monkeypatch):
+    from types import SimpleNamespace
+
+    from PySide6.QtWidgets import QMenu
+
+    script = tmp_path / "run.yml"
+    script.write_text("jobs: []", encoding="utf-8")
+    chosen["path"] = str(script)
+    started: list = []
+    monkeypatch.setattr(menu, "_WORKFLOW_ACTIONS", tuple(
+        (attribute, label, lambda _window, path, label=label: started.append((label, path)))
+        for attribute, label, _start in menu._WORKFLOW_ACTIONS))
+    window = SimpleNamespace(automation_menu=QMenu())
+    menu.set_test_pioneer_menu(window)
+
+    for action in (window.run_yaml_action, window.run_yaml_with_report_action, window.validate_yaml_action):
+        assert action.text()
+        action.trigger()
+
+    assert started == [(label, str(script)) for label in (
+        "test_pioneer_run_yaml", "test_pioneer_run_yaml_with_report", "test_pioneer_validate_yaml")]

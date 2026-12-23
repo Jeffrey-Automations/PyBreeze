@@ -148,7 +148,8 @@ class TestTheShapesPyBreezeCalls:
         from je_editor.pyside_ui.code.syntax.python_syntax import PythonHighlighter
         from je_editor.utils.theme.theme_colors import DARK_COLORS, LIGHT_COLORS
 
-        from pybreeze.pybreeze_ui.syntax.syntax_extend import JSON_KEYWORD_COLOUR, YAML_KEYWORD_COLOUR
+        from pybreeze.pybreeze_ui.syntax.syntax_extend import JSON_KEYWORD_COLOUR
+        from pybreeze.pybreeze_ui.syntax.workflow_keywords import YAML_KEYWORD_COLOUR
 
         assert "actually_color_dict.get(color)" in inspect.getsource(PythonHighlighter._make_format)
         for key in (JSON_KEYWORD_COLOUR, YAML_KEYWORD_COLOUR):

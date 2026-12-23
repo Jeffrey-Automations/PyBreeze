@@ -179,6 +179,16 @@ PyBreeze 不保存任何關鍵字資料。每個框架都由執行你腳本的�
 python -m pybreeze.extend.language_server [--interpreter /path/to/python] [--language Traditional_Chinese]
 ```
 
+### TestPioneer 流程
+
+TestPioneer 的流程檔（`.yml` 或 `.yaml`）也有同樣的協助，內容來自實際安裝的 TestPioneer（0.1.38 以上）對自己的說明：
+
+- **補全** — 游標處還可以寫的鍵，以及只接受固定幾種值的鍵可用的值，例如 `with:` 後面的 runner。
+- **診斷** — 每次開啟或儲存檔案時，顯示 TestPioneer 自己的 `validate` 找到的問題，用的是它的原文。不會檢查流程提到的腳本是否存在：那些路徑相對於執行時所在的資料夾。
+- **懸停說明** — 這個鍵的作用，以及它接受哪些值。
+
+其他工具的 YAML 檔（GitHub Actions 流程、compose 檔）不受影響。在 **TestPioneer** 選單中，**驗證 TestPioneer YAML** 還會檢查腳本是否存在；**執行 TestPioneer YAML 並開啟報告**會執行流程、把報告寫到工作目錄的 `report/`，並在報告檢視器開啟。
+
 ### JSON 編輯器
 
 把一個 JSON 檔當成**樹狀**或**文字**來編輯（**Tools → JSON Editor Tab**）。兩者是同一份文件的兩個檢視，不會互相矛盾。
@@ -284,7 +294,7 @@ PyBreeze 沿用 JEditor 的外掛架構，會自動從工作目錄中的 `jedito
 - **English**（英文，預設）
 - **繁體中文**（Traditional Chinese）
 
-選單、對話框、工具拒絕輸入時說明的原因，以及執行視窗自己的訊息（`[錯誤] …`、`[執行] …`）都會跟著所選的語言顯示。兩份字典都有相同的 1011 個鍵，並有測試強制兩者一致，因此新字串不可能只出現在其中一種語言。English 與繁體中文是 PyBreeze 自己維護的語言。語言選單另外列出 JEditor 的日文（日本語）與簡體中文（简体中文），PyBreeze 只是原樣提供、沒有翻譯：選了之後 JEditor 自己的選單會改變，PyBreeze 的字串則維持英文。其他語言可透過翻譯外掛加入。
+選單、對話框、工具拒絕輸入時說明的原因，以及執行視窗自己的訊息（`[錯誤] …`、`[執行] …`）都會跟著所選的語言顯示。兩份字典都有相同的 1014 個鍵，並有測試強制兩者一致，因此新字串不可能只出現在其中一種語言。English 與繁體中文是 PyBreeze 自己維護的語言。語言選單另外列出 JEditor 的日文（日本語）與簡體中文（简体中文），PyBreeze 只是原樣提供、沒有翻譯：選了之後 JEditor 自己的選單會改變，PyBreeze 的字串則維持英文。其他語言可透過翻譯外掛加入。
 
 ---
 
@@ -434,7 +444,7 @@ PyBreeze 的日誌寫在 `~/.pybreeze/logs/PyBreeze.log`：UTF-8，每次執行�
 | **WebRunner** | 瀏覽器驅動程式整合、元素定位與互動、Web 測試腳本、報告 |
 | **LoadDensity** | 併發請求模擬、效能指標、壓力情境管理、報告 |
 | **MailThunder** | SMTP 寄信、HTML 報告寄送、附件、以環境變數設定 |
-| **TestPioneer** | YAML 測試定義、範本產生、結構化執行；`Install ▸ Automation ▸ Install TestPioneer` 可安裝或升級（0.1.34 起不論系統語系，都以 UTF-8 讀取 YAML 檔） |
+| **TestPioneer** | YAML 測試定義、範本產生、結構化執行；**執行 TestPioneer YAML 並開啟報告**會把這次執行顯示在報告檢視器，**驗證 TestPioneer YAML** 只檢查流程、不執行；`Install ▸ Automation ▸ Install TestPioneer` 可安裝或升級（需要 0.1.38 以上） |
 | **File Automation** | 自動化檔案與目錄操作、批次處理 |
 | **prthinker** | 對檔案或 Pull Request 進行思維鏈程式碼審查；設定存於 `~/.pybreeze/prthinker_setting.json`；透過 `Install ▸ Automation ▸ Install prthinker` 從它自己的原始碼資料夾安裝（需要 Python 3.12 以上） |
 
@@ -500,7 +510,7 @@ PyBreeze/
 | `je_load_density` | 負載與壓力測試 |
 | `je-mail-thunder` | 郵件自動化 |
 | `automation-file` | 檔案操作自動化 |
-| `test_pioneer`（0.1.34 以上） | 以 YAML 為基礎的測試框架 |
+| `test_pioneer`（0.1.38 以上） | 以 YAML 為基礎的測試框架 |
 | `paramiko`（5.1.0） | SSH 用戶端支援 |
 | `jupyterlab`（4.6.6）、`jupyter_server`（2.21.1） | 整合的筆記本環境 |
 | `requests`（2.34.2）、`urllib3`（2.8.0） | 內建工具與 AI 面板的 HTTP 請求 |

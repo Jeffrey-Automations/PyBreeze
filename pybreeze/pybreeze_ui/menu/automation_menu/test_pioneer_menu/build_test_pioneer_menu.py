@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -9,18 +10,20 @@ from PySide6.QtWidgets import QFileDialog, QMessageBox
 from je_editor import language_wrapper
 from test_pioneer import create_template_dir
 
-from pybreeze.extend.process_executor.test_pioneer.test_pioneer_process_manager import \
-    init_and_start_test_pioneer_process
+from pybreeze.extend.process_executor.test_pioneer.test_pioneer_process_manager import (
+    init_and_start_test_pioneer_process, start_test_pioneer_run_with_report, start_test_pioneer_validation,
+)
 from pybreeze.pybreeze_ui.menu.automation_menu.automation_menu_factory import HelpLink, add_help_menu
-from pybreeze.pybreeze_ui.syntax.syntax_keyword import TEST_PIONEER_SUFFIXES
-from pybreeze.utils.logging.logger import pybreeze_logger
 from pybreeze.pybreeze_ui.plain_text import as_text
+from pybreeze.pybreeze_ui.report_gui.open_report import open_report
+from pybreeze.utils.language_service.workflow_schema import WORKFLOW_SUFFIXES
+from pybreeze.utils.logging.logger import pybreeze_logger
 
 if TYPE_CHECKING:
     from pybreeze.pybreeze_ui.editor_main.main_ui import PyBreezeMainWindow
 
 
-_YAML_FILTER = "YAML ({})".format(" ".join(f"*{suffix}" for suffix in TEST_PIONEER_SUFFIXES))
+_YAML_FILTER = "YAML ({})".format(" ".join(f"*{suffix}" for suffix in WORKFLOW_SUFFIXES))
 # Where TestPioneer puts its template, under the project directory
 _TEMPLATE_DIR = ".TestPioneer"
 # Its README is its manual: the readthedocs site it links to is not built
@@ -47,15 +50,13 @@ def set_test_pioneer_menu(ui_we_want_to_set: PyBreezeMainWindow):
     ui_we_want_to_set.test_pioneer_menu.addAction(
         ui_we_want_to_set.create_template_action
     )
-    # Run test pioneer yaml
-    ui_we_want_to_set.run_yaml_action = QAction(
-        language_wrapper.language_word_dict.get("test_pioneer_run_yaml"))
-    ui_we_want_to_set.run_yaml_action.triggered.connect(
-        lambda: check_file(ui_we_want_to_set)
-    )
-    ui_we_want_to_set.test_pioneer_menu.addAction(
-        ui_we_want_to_set.run_yaml_action
-    )
+    for attribute, label_key, start in _WORKFLOW_ACTIONS:
+        action = QAction(language_wrapper.language_word_dict.get(label_key))
+        action.triggered.connect(
+            lambda checked=False, start_it=start: start_chosen_workflow(ui_we_want_to_set, start_it))
+        # Kept on the window: a menu does not own the actions added to it
+        setattr(ui_we_want_to_set, attribute, action)
+        ui_we_want_to_set.test_pioneer_menu.addAction(action)
     add_help_menu(ui_we_want_to_set, ui_we_want_to_set.test_pioneer_menu, _HELP_LINKS)
 
 
@@ -92,8 +93,22 @@ def create_template(ui_we_want_to_set: PyBreezeMainWindow) -> None:
         ui_we_want_to_set, title, as_text(word.get("test_pioneer_template_created").format(path=template)))
 
 
-def check_file(ui_we_want_to_set: PyBreezeMainWindow):
-    """Ask for a TestPioneer YAML file and run it, or say why it cannot be run."""
+def _run_with_report(ui_we_want_to_set: PyBreezeMainWindow, file_path: str) -> None:
+    start_test_pioneer_run_with_report(
+        ui_we_want_to_set, file_path, lambda report: open_report(ui_we_want_to_set, report))
+
+
+# What can be done with a workflow: the window attribute that keeps the entry alive, its label, what it starts
+_WORKFLOW_ACTIONS: tuple[tuple[str, str, Callable[[PyBreezeMainWindow, str], None]], ...] = (
+    ("run_yaml_action", "test_pioneer_run_yaml", init_and_start_test_pioneer_process),
+    ("run_yaml_with_report_action", "test_pioneer_run_yaml_with_report", _run_with_report),
+    ("validate_yaml_action", "test_pioneer_validate_yaml", start_test_pioneer_validation),
+)
+
+
+def start_chosen_workflow(
+        ui_we_want_to_set: PyBreezeMainWindow, start: Callable[[PyBreezeMainWindow, str], None]) -> None:
+    """Ask for a TestPioneer YAML file and give it to *start*, or say why it cannot be taken."""
     # getOpenFileName is static: the filter has to be passed to it, not set on
     # a dialog instance that is never shown. It returns (filename,
     # selected_filter); the tuple is always truthy, so check the filename -- an
@@ -102,8 +117,8 @@ def check_file(ui_we_want_to_set: PyBreezeMainWindow):
         ui_we_want_to_set, filter=_YAML_FILTER)[0]
     show_messagebox = False
     if file_path:
-        if Path(file_path).is_file() and Path(file_path).suffix.lower() in TEST_PIONEER_SUFFIXES:
-            init_and_start_test_pioneer_process(ui_we_want_to_set, file_path)
+        if Path(file_path).is_file() and Path(file_path).suffix.lower() in WORKFLOW_SUFFIXES:
+            start(ui_we_want_to_set, file_path)
         else:
             show_messagebox = True
     if show_messagebox:

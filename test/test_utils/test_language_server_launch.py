@@ -1,4 +1,4 @@
-"""The action language server is the one JEditor's editors start for a JSON file."""
+"""PyBreeze's language server is the one JEditor's editors start for a JSON or a YAML file."""
 from __future__ import annotations
 
 import os
@@ -47,25 +47,31 @@ def test_a_packaged_build_starts_itself_as_the_server(monkeypatch):
         "--language", "English", "--interpreter", "C:/tools/python"]
 
 
-def test_once_offered_the_server_is_what_jeditor_starts_for_a_json_file(monkeypatch):
-    monkeypatch.setitem(language_servers.DEFAULT_SERVERS, launch.ACTION_SCRIPT_SUFFIX, ["some-other-server"])
+@pytest.fixture
+def servers(monkeypatch) -> dict:
+    """JEditor's table of servers, a copy of it for the test."""
+    table = {suffix: list(command) for suffix, command in language_servers.DEFAULT_SERVERS.items()}
+    table[".json"] = ["some-other-server"]
+    monkeypatch.setattr(language_servers, "DEFAULT_SERVERS", table)
+    monkeypatch.setattr(launch, "DEFAULT_SERVERS", table)
+    return table
 
+
+@pytest.mark.parametrize("suffix", [".json", ".JSON", ".yml", ".yaml"])
+def test_once_offered_the_server_is_what_jeditor_starts_for_a_script(servers, suffix):
     launch.offer_to_jeditor(None, "English")
 
     # JEditor's own lookup, which also checks that the command exists
-    assert language_servers.server_command(".json") == launch.server_command(None, "English")
-    assert language_servers.server_command(".JSON") == launch.server_command(None, "English")
+    assert language_servers.server_command(suffix) == launch.server_command(None, "English")
 
 
-def test_other_files_keep_the_server_jeditor_names_for_them(monkeypatch):
-    before = {suffix: list(command) for suffix, command in language_servers.DEFAULT_SERVERS.items()}
-    monkeypatch.setitem(language_servers.DEFAULT_SERVERS, launch.ACTION_SCRIPT_SUFFIX, ["some-other-server"])
+def test_other_files_keep_the_server_jeditor_names_for_them(servers):
+    before = dict(servers)
 
     launch.offer_to_jeditor(None, "English")
 
-    after = dict(language_servers.DEFAULT_SERVERS)
-    assert {suffix: command for suffix, command in after.items() if suffix != ".json"} == {
-        suffix: command for suffix, command in before.items() if suffix != ".json"}
+    assert {suffix: command for suffix, command in servers.items() if suffix not in launch.SERVED_SUFFIXES} == {
+        suffix: command for suffix, command in before.items() if suffix not in launch.SERVED_SUFFIXES}
 
 
 _AN_EDITOR_ASKS_THE_SERVER = """
@@ -107,6 +113,40 @@ def test_the_started_ide_offers_the_server_and_an_editor_gets_diagnostics_from_i
     assert seen["started"], "the editor did not start the language server for a .json file"
     assert len(seen["diagnostics"]) == 1, seen["diagnostics"]
     assert "JSON" in str(seen["diagnostics"][0])
+
+
+_AN_EDITOR_OPENS_A_WORKFLOW = """
+from pathlib import Path
+from PySide6.QtCore import QEventLoop, QTimer
+from je_editor import EditorWidget
+
+script = Path("run.yml").resolve()
+script.write_text("jobs:\\n  steps:\\n    - name: a\\n      wait: soon\\n", encoding="utf-8")
+editor = next(window.tab_widget.widget(index) for index in range(window.tab_widget.count())
+              if isinstance(window.tab_widget.widget(index), EditorWidget))
+code_edit = editor.code_edit
+received = []
+waiting = QEventLoop()
+# Published once as the file is opened, and again when TestPioneer has answered
+code_edit.lsp_client.diagnostics_ready.connect(lambda found: (received.extend(found), found and waiting.quit()))
+code_edit.current_file = str(script)
+code_edit.setPlainText(script.read_text(encoding="utf-8"))
+result = {"started": code_edit.start_language_server()}
+if result["started"] and not received:
+    QTimer.singleShot(60000, waiting.quit)
+    waiting.exec()
+result["diagnostics"] = [str(found) for found in received]
+code_edit.lsp_client.stop()
+"""
+
+
+def test_an_editor_is_told_what_test_pioneer_finds_wrong_with_a_workflow(tmp_path):
+    seen = run_started_window(tmp_path, _AN_EDITOR_OPENS_A_WORKFLOW)
+
+    assert seen["started"], "the editor did not start the language server for a .yml file"
+    assert len(seen["diagnostics"]) == 1, seen["diagnostics"]
+    assert "'line': 4, " in seen["diagnostics"][0]
+    assert "'source': 'test_pioneer'" in seen["diagnostics"][0]
 
 
 # ----------------------------------------------------------------------
@@ -211,16 +251,19 @@ def test_a_packaged_build_with_no_python_asks_no_framework_by_starting_itself(mo
     # sys.executable is the IDE there: run as "the interpreter" it would open another one
     from pybreeze.utils.exception.exception_tags import language_probe_no_interpreter_error
     from pybreeze.utils.exception.exceptions import LanguageServiceException
-    from pybreeze.utils.language_service import metadata_probe
+    from pybreeze.utils.language_service import framework_process, metadata_probe, workflow_probe
     from pybreeze.utils.language_service.framework_profiles import PROFILES
 
     monkeypatch.setattr(sys, "frozen", True, raising=False)
-    monkeypatch.setattr(metadata_probe.subprocess, "run", lambda *_a, **_k: pytest.fail("a process was started"))
+    monkeypatch.setattr(framework_process.subprocess, "run", lambda *_a, **_k: pytest.fail("a process was started"))
 
     with pytest.raises(LanguageServiceException) as refused:
         metadata_probe.read_metadata(PROFILES[0], None)
-
     assert str(refused.value) == language_probe_no_interpreter_error.format(framework=PROFILES[0].framework)
+
+    with pytest.raises(LanguageServiceException) as refused:
+        workflow_probe.read_workflow_schema(None)
+    assert str(refused.value) == language_probe_no_interpreter_error.format(framework="test_pioneer")
 
 
 # ----------------------------------------------------------------------
@@ -423,4 +466,3 @@ def test_one_that_is_gone_since_falls_back_to_the_default_and_stays_saved(tmp_pa
     seen = run_started_window(tmp_path, _THE_INTERPRETER_AT_START, saved_settings={"python_compiler": gone})
 
     assert seen == {"window": None, "saved": gone}
-
