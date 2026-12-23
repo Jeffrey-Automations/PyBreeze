@@ -125,9 +125,10 @@ def test_another_tools_file_is_never_taken_for_one(text):
     assert _completed(text + "|") == []
 
 
-def test_a_new_file_may_become_a_workflow_and_is_not_checked_as_one():
-    assert may_be_workflow("", TOP_KEYS) and may_be_workflow("jobs:\n", TOP_KEYS)
-    assert not is_workflow("", TOP_KEYS) and not is_workflow("jobs:\n", TOP_KEYS)
+@pytest.mark.parametrize("text", ["", "jobs:\n"])
+def test_a_new_file_may_become_a_workflow_and_is_not_checked_as_one(text):
+    assert may_be_workflow(text, TOP_KEYS)
+    assert not is_workflow(text, TOP_KEYS)
 
 
 # ----------------------------------------------------------------------
@@ -137,8 +138,8 @@ def test_a_new_file_may_become_a_workflow_and_is_not_checked_as_one():
 def test_the_keys_of_a_step_are_offered_but_not_those_it_has():
     offered = _completed("jobs:\n  steps:\n    - name: a\n      |")
 
-    assert "run" in offered and "with" in offered
-    assert "name" not in offered and "jobs" not in offered
+    assert {"run", "with"} <= set(offered)
+    assert not {"name", "jobs"} & set(offered)
 
 
 def test_the_top_of_a_new_file_and_a_block_have_their_own_keys():

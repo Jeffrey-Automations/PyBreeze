@@ -432,7 +432,7 @@ first_summary → first_code_review → judge_single_review ┐（評分前一�
 | `framework_process.py`(82) | 向已安裝的框架提問的唯一途徑：`script_interpreter()`（打包版沒有直譯器就拒絕）、`ask_in_child()`（固定引數清單、逾時、工作目錄是直譯器自己的資料夾）、`no_answer()`（stderr 只取例外名稱給使用者，其餘進 log）。`metadata_probe.py` 與 `workflow_probe.py` 共用 |
 | `workflow_probe.py`(54) | 問 TestPioneer（`docs/adr/0014`）：`read_workflow_schema()` 跑 `schema`，`check_workflow(text)` 跑 `validate - --format json --no_file_check`，流程從 stdin 送進去 |
 | `workflow_schema.py`(116) | `WorkflowSchema`：TestPioneer 印出的 JSON Schema，依位置（`("jobs", "steps", ITEM, "with")`）回答有哪些鍵、哪些值；`words()` 是所有鍵，給語法高亮 |
-| `workflow_text.py`(171) | 只看縮排，讀出游標在流程的哪個位置（寫到一半的 YAML 多半無法解析）；`is_workflow()`／`may_be_workflow()` 分辨是不是別的工具的 YAML |
+| `workflow_text.py`(172) | 只看縮排，讀出游標在流程的哪個位置（寫到一半的 YAML 多半無法解析）；`is_workflow()`／`may_be_workflow()` 分辨是不是別的工具的 YAML |
 | `workflow_adapter.py`(102) | `WorkflowLanguageAdapter`：補全、懸停來自 schema，診斷來自 TestPioneer 的 `validate`，訊息是它的原文 |
 
 **MCP 用戶端** `mcp/`（`docs/adr/0011`；不含 Qt）：

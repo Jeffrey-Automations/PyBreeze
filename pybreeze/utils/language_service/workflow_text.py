@@ -15,6 +15,8 @@ from pybreeze.utils.language_service.workflow_schema import ITEM
 
 # A key, plain or in quotes, and the colon that makes it one
 _KEY = re.compile(r"""(?P<quote>["']?)(?P<name>[^\s"'#:{}\[\],&*!|>%@`-][^"'#:]*)(?P=quote):(?=\s|$)""")
+# A list entry's dash, and the spaces up to what it holds
+_DASH = re.compile("-(?: +|$)")
 # The key a workflow is under, and the one that holds its steps
 _JOBS, _STEPS = "jobs", "steps"
 
@@ -48,10 +50,9 @@ def _entries(line: str) -> list[_Entry]:
     """The dashes and the key *line* starts with, from left to right."""
     found = []
     column = len(line) - len(line.lstrip(" "))
-    while line[column:column + 2] == "- " or line[column:] == "-":
+    while (dash := _DASH.match(line, column)) is not None:
         found.append(_Entry(column, ITEM))
-        rest = line[column + 1:]
-        column += 1 + len(rest) - len(rest.lstrip(" "))
+        column = dash.end()
     key = _KEY.match(line, column)
     if key is not None:
         found.append(_Entry(column, key["name"]))
