@@ -277,8 +277,16 @@ TestPioneer 選單
      - 在 IDE 的工作目錄建立 ``.TestPioneer/.TestPioneer.yml``，已存在時會先詢問是否取代。
    * - **Run TestPioneer YAML**
      - 開啟檔案對話框選擇 ``.yml`` 或 ``.yaml`` 檔案，並執行其中定義的測試。
+   * - **Run TestPioneer YAML and Open Report**
+     - 以 ``python -m test_pioneer run`` 執行所選的檔案，不論檔案怎麼設定，都把報告（JSON、HTML 與
+       JUnit XML）寫到 IDE 工作目錄的 ``report``，並在報告檢視器開啟。結束代碼就是這次執行的結果。
+   * - **Validate TestPioneer YAML**
+     - 以 ``python -m test_pioneer validate`` 檢查所選的檔案，列出問題與它的行、欄。不會執行任何步驟。
    * - **Help > Open TestPioneer GitHub**
      - 在瀏覽器分頁開啟 TestPioneer GitHub 儲存庫（它的 README 就是手冊）。
+
+在編輯器開啟的流程檔也會有補全與檢查，見 :doc:`tutorials/t09_keywords_language_service`。
+需要 TestPioneer 0.1.38 以上。
 
 Code Review (prthinker) 選單
 ----------------------------

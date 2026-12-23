@@ -52,7 +52,7 @@ PyBreeze 是一個「自動化優先」的 Python IDE，建構在 **PySide6 + JE
    ┌─────────────────────────────────────────────────────────────────────────┐
    │ 基礎層 Foundation                                                        │
    │  pybreeze/utils/              21 個工具子套件（純邏輯，可單測）           │
-   │  pybreeze/extend_multi_language/  內建 i18n（英 / 繁中，各 1011 鍵）      │
+   │  pybreeze/extend_multi_language/  內建 i18n（英 / 繁中，各 1014 鍵）      │
    └─────────────────────────────────────────────────────────────────────────┘
                                     ▼
    外部子行程：python -m je_api_testka / je_auto_control / je_web_runner /
@@ -68,7 +68,7 @@ PyBreeze 是一個「自動化優先」的 Python IDE，建構在 **PySide6 + JE
 
 1. 取得（或建立）`QApplication`，裝上 `collect_garbage_on_gui_thread()`（`pybreeze_ui/gui_thread_gc.py`：關掉自動垃圾回收，改在 UI 執行緒上定時回收，見 §16）
 2. 建立 `PyBreezeMainWindow`，其 `__init__` 依序：
-   - `update_language_dict()` 併入 PyBreeze 的 1011 條翻譯——**必須在 `super().__init__` 之前**：JEditor 在那裡依設定挑啟動語言，英文以外的語言讀的是當下合併出來的一份副本，之後才加進去的字串它看不到，選單拿到 `None` 標題就讓 Qt 當掉（access violation）
+   - `update_language_dict()` 併入 PyBreeze 的 1014 條翻譯——**必須在 `super().__init__` 之前**：JEditor 在那裡依設定挑啟動語言，英文以外的語言讀的是當下合併出來的一份副本，之後才加進去的字串它看不到，選單拿到 `None` 標題就讓 Qt 當掉（access violation）
    - `super().__init__(..., extend=True)` — JEditor 在此已呼叫 `load_external_plugins()`，自動掃描 CWD 下的 `jeditor_plugins/`，也以 `startup_setting()` 套上存下的設定與 UI Style 主題
    - `show_only_warnings_in_code_result()`（`pybreeze_ui/code_result_logs.py`）— JEditor 剛把一個 `RedirectStdErr` 掛到當下每個 logger 上、收到的顯示在 Code Result；自動化套件 import 時把 root 設成 DEBUG，所以開檔就有 gitpython 的除錯訊息以紅字出現。把這個 handler 的門檻調到 WARNING，logger 本身的層級不動
    - 刪掉 JEditor 原本的 Help 選單
@@ -144,7 +144,7 @@ Template Method 定義的子行程生命週期：
 
 以前每個套件在 `extend/process_executor/` 下各有一個結構完全相同的模組（只差 `_PACKAGE`），各轉呼叫這兩個函式。
 
-`test_pioneer/test_pioneer_process_manager.py` 只剩 `init_and_start_test_pioneer_process()`：經 `build_task_process()` 開執行視窗，再用 `start_module_process("test_pioneer", ["-e", <yaml>])` 跑，跟其他套件走同一個 `TaskProcessManager`（找不到直譯器時一樣寫進執行視窗，不會從選單 callback 拋出）。
+`test_pioneer/test_pioneer_process_manager.py` 有三個入口，都經 `build_task_process()` 開執行視窗，再用 `start_module_process("test_pioneer", …)` 跑，跟其他套件走同一個 `TaskProcessManager`（找不到直譯器時一樣寫進執行視窗，不會從選單 callback 拋出）：`init_and_start_test_pioneer_process()`（`-e <yaml>`）、`start_test_pioneer_validation()`（`validate <yaml>`）、`start_test_pioneer_run_with_report()`（`run <yaml>`，報告寫到工作目錄的 `report/`，結束後把 `testpioneer-junit.xml` 交給呼叫端傳進來的函式；檔案的修改時間沒變就是這次沒寫出報告，只在執行視窗說明，不會拿上一次的報告來顯示）。
 
 ### 4.4 特化執行器
 
@@ -173,12 +173,12 @@ Template Method 定義的子行程生命週期：
 
 ### 4.6 語言伺服器 `extend/language_server/`
 
-另一種由 IDE 啟動的行程，但不是執行器：它不跑使用者的腳本，而是回答編輯器對動作腳本（`.json`）的詢問（`docs/adr/0010`）。
+另一種由 IDE 啟動的行程，但不是執行器：它不跑使用者的腳本，而是回答編輯器對動作腳本（`.json`，`docs/adr/0010`）與 TestPioneer 流程（`.yml`、`.yaml`，`docs/adr/0014`）的詢問。
 
-- **`launch.py`**(44) — `server_command(interpreter, language)` 組出啟動指令：從原始碼執行時是 `[sys.executable, <…/language_server/__main__.py>, --language …, --interpreter …]`；打包版沒有直譯器（`sys.executable` 是 app 本身），改成 `[sys.executable, --action-language-server, --language …, --interpreter …]`，讓 app 自己當伺服器。`offer_to_jeditor()` 把它寫進 JEditor 的 `DEFAULT_SERVERS[".json"]`（JEditor 的 `LspClient.start_for()` 依副檔名查這張表，用 `QProcess` 啟動）。主視窗 `_offer_language_server()` 在選單建好後呼叫它（這時才知道啟動語言），並讓開著 `.json` 的分頁重新 `start_language_server()`；`PyBreezeMainWindow.python_compiler` 是 property，JEditor 的 Python Env 選單一指定新的直譯器就再呼叫一次：指令裡帶著直譯器，所以那些分頁會離開舊的伺服器、接上新的（沒有人用的舊伺服器由 JEditor 的連線表關掉）。`_script_interpreter()`：選定的直譯器，否則 `default_interpreter()`；打包版找不到 Python 時為 `None`，伺服器照樣提供（只回答是不是 JSON，並說明為什麼沒有關鍵字）。
+- **`launch.py`**(49) — `server_command(interpreter, language)` 組出啟動指令：從原始碼執行時是 `[sys.executable, <…/language_server/__main__.py>, --language …, --interpreter …]`；打包版沒有直譯器（`sys.executable` 是 app 本身），改成 `[sys.executable, --action-language-server, --language …, --interpreter …]`，讓 app 自己當伺服器。`offer_to_jeditor()` 把它寫進 JEditor 的 `DEFAULT_SERVERS`（`SERVED_SUFFIXES`：`.json`、`.yml`、`.yaml`）（JEditor 的 `LspClient.start_for()` 依副檔名查這張表，用 `QProcess` 啟動）。主視窗 `_offer_language_server()` 在選單建好後呼叫它（這時才知道啟動語言），並讓開著 `.json` 的分頁重新 `start_language_server()`；`PyBreezeMainWindow.python_compiler` 是 property，JEditor 的 Python Env 選單一指定新的直譯器就再呼叫一次：指令裡帶著直譯器，所以那些分頁會離開舊的伺服器、接上新的（沒有人用的舊伺服器由 JEditor 的連線表關掉）。`_script_interpreter()`：選定的直譯器，否則 `default_interpreter()`；打包版找不到 Python 時為 `None`，伺服器照樣提供（只回答是不是 JSON，並說明為什麼沒有關鍵字）。
 - **`packaged_entry.py`**(47) — `served_instead(argv)`：第一個引數是 `--action-language-server` 就執行 `server_main.main()` 並回傳結束碼，第一個引數是 `--build-info` 就印出一行 JSON（`build_info()`：是否算打包版、`sys.executable`）後結束，給 CI 的 `exe/check_build.py` 用；否則回 `None`（要開的是 IDE）。`pybreeze/__main__.py` 與 `exe/start_pybreeze.py` 在 `start_editor()` 之前先問它。不匯入 JEditor 或 Qt。
 - **`__main__.py`**(17) — 進入點。IDE 用**檔案路徑**啟動它而不是 `-m`：`-m` 會把行程的工作目錄放在 import path 最前面，而 IDE 的工作目錄是使用者開的專案，裡面若有一個叫 `pybreeze` 的套件就會被匯入。用路徑啟動時 `sys.path[0]` 是這個資料夾，進入點把它換成 PyBreeze 所在的資料夾。`python -m pybreeze.extend.language_server` 也能用（給其他編輯器）。
-- **`server_main.py`**(59) — `main(argv)`：`--interpreter`（執行腳本的 Python，預設是跑伺服器的這一個；打包版沒給時 `read_metadata()` 不會拿 app 自己當 Python 去跑，直接回報 `language_probe_no_interpreter_error`）、`--language`（JEditor 的語言名稱；`words_of()` 從 `supported_languages.MAINTAINED` 取該語言的字典，不是維護中的語言就用英文）。建立 `ActionLanguageServer`，對 `PROFILES` 的每個框架各給 `serve()` 一個工作 `ask_framework()`：在自己的執行緒上 `read_metadata()`，回傳「把結果交給伺服器」的那一步（`server.offer(metadata)` 或 `server.decline(framework, reason)`）。
+- **`server_main.py`**(79) — `main(argv)`：`--interpreter`（執行腳本的 Python，預設是跑伺服器的這一個；打包版沒給時 `read_metadata()` 不會拿 app 自己當 Python 去跑，直接回報 `language_probe_no_interpreter_error`）、`--language`（JEditor 的語言名稱；`words_of()` 從 `supported_languages.MAINTAINED` 取該語言的字典，不是維護中的語言就用英文）。建立 `ActionLanguageServer`，對 `PROFILES` 的每個框架各給 `serve()` 一個工作 `ask_framework()`：在自己的執行緒上 `read_metadata()`，回傳「把結果交給伺服器」的那一步（`server.offer(metadata)` 或 `server.decline(framework, reason)`）。
 
 實測：啟動後 0.3 秒回覆 `initialize`，2.7 秒內三個框架的關鍵字都到齊（WebRunner 0.9 秒、AutoControl 0.6 秒、LoadDensity 2.5 秒，平行）。
 
@@ -205,7 +205,7 @@ Template Method 定義的子行程生命週期：
 
 ### 5.2 非工廠的兩個選單
 
-- **`test_pioneer_menu/`** — 建範本目錄（寫在 IDE 的工作目錄，已有範本先問是否取代，寫入失敗跳警告）+ `QFileDialog` 選 `.yml` / `.yaml`（副檔名清單與語法高亮共用 `syntax_keyword.TEST_PIONEER_SUFFIXES`；會驗副檔名，選錯跳 `QMessageBox`）+ Help 子選單（`add_help_menu`，只有 GitHub：它的 readthedocs 網站沒有建出來）
+- **`test_pioneer_menu/`** — 建範本目錄（寫在 IDE 的工作目錄，已有範本先問是否取代，寫入失敗跳警告）+ 執行、執行並開啟報告、驗證三個項目（`_WORKFLOW_ACTIONS`），都先用 `QFileDialog` 選 `.yml` / `.yaml`（副檔名清單與語言服務共用 `workflow_schema.WORKFLOW_SUFFIXES`；會驗副檔名，選錯跳 `QMessageBox`）；報告由 `report_gui/open_report.open_report()` 開進第一個報告檢視器分頁，沒有就新開一個+ Help 子選單（`add_help_menu`，只有 GitHub：它的 readthedocs 網站沒有建出來）
 - **`prthinker_menu/`** — 審查目前檔案（先照 Run with... 的方式存檔：`save_current_file_for_run()`）/ 審查 PR（`QInputDialog` 問編號，範圍 1–1,000,000）/ 設定對話框 / Help
 
 ### 5.3 `tools/tools_menu.py` — 一張表的工具註冊
@@ -376,8 +376,9 @@ first_summary → first_code_review → judge_single_review ┐（評分前一�
 ## 11. `pybreeze_ui/syntax/`
 
 - `syntax_keyword.py`（629 行）— 七份關鍵字清單，彙整成 `package_keyword_list`：
-  `je_auto_control` / `je_load_density` / `je_api_testka` / `je_web_runner` / `automation_file` / `mail_thunder` / `test_pioneer`
-- `syntax_extend.py` — 把前六個註冊到 `.json`（黃色，JEditor 主題色鍵 `warning_output_color`），`test_pioneer` 註冊到 `TEST_PIONEER_SUFFIXES` 的每個副檔名（`.yml`、`.yaml`，橘色，`diff_modified_marker_color`）；顏色給的是主題色的鍵而不是固定顏色，JEditor 的 highlighter 每次建立時查 `actually_color_dict`，所以深色與淺色主題各用各的一組，然後重置當前編輯器的 highlighter
+  `je_auto_control` / `je_load_density` / `je_api_testka` / `je_web_runner` / `automation_file` / `mail_thunder`
+- `workflow_keywords.py` — `WorkflowKeywords`：在自己的 thread 上問執行腳本的直譯器裡的 TestPioneer 有哪些鍵（`workflow_probe.read_workflow_schema()`，約半秒），註冊到 `.yml`、`.yaml`（橘色，`diff_modified_marker_color`），再重置開著的 YAML 編輯器的 highlighter；主視窗在提供語言伺服器時一併詢問，換直譯器就重問，舊直譯器晚到的答案不採用
+- `syntax_extend.py` — 把這六個註冊到 `.json`（黃色，JEditor 主題色鍵 `warning_output_color`）；顏色給的是主題色的鍵而不是固定顏色，JEditor 的 highlighter 每次建立時查 `actually_color_dict`，所以深色與淺色主題各用各的一組，然後重置當前編輯器的 highlighter
 
 `PackageManager.syntax_check_list` 決定要註冊哪些；用 `package_keyword_list.get(pkg, [])` 取值，套件沒有關鍵字清單時註冊空集合而不是炸掉。
 
@@ -424,10 +425,15 @@ first_summary → first_code_review → judge_single_review ┐（評分前一�
 | `service_adapter.py`(271) | Phase 0 的契約（`docs/adr/0004`）：LSP 形狀的型別、`LanguageServiceAdapter`、只問 adapter 說自己會的事並把它的例外留在裡面的 `LanguageService`、`LanguageServiceRegistry` |
 | `framework_profiles.py`(55) | `FrameworkProfile`：匯入套件前就得知道的那一點（套件名、顯示名、物件形腳本的 key `webdriver_wrapper`／`auto_control`／`load_density`、executor 模組、發行名稱、關鍵字前綴 `WR_`／`AC_`／`LD_`）。`PROFILES` 照路線圖的導入順序；多支援一個框架就是多一筆 |
 | `keyword_metadata.py`(223) | 跨行程傳遞的資料：`KeywordParameter`（名稱、`ParameterKind`、是否必填、預設值的 repr、型別註記）、`Keyword`（參數、說明、定義的檔案與行、是否為 Python 內建、`signature_known`：有些內建函式 Python 說不出參數，就不檢查它的引數；`signature()`、`named()`、`missing()`、`positional_range()`、`needs_a_name()`）、`FrameworkMetadata`（框架、版本、關鍵字；`own_keywords()` 不含內建）。`to_dict()`／`metadata_from_dict()`：資料來自另一個行程裡不是 PyBreeze 寫的套件，每個欄位都檢查，schema 不認得就拒絕（`LanguageServiceException`） |
-| `metadata_probe.py`(163) | `read_metadata(profile, interpreter, timeout)`：用執行腳本的那個直譯器跑一段只用標準函式庫、語法不超過 3.8 的固定腳本（`PROBE_SCRIPT`）：匯入 executor 模組，把 `executor.event_dict` 的每個名稱寫成 JSON（`inspect.signature`、`inspect.getdoc`、`__code__` 的檔案與行、`importlib.metadata.version`）。匯入時套件印的東西導到 stderr，答案是 stdout 上帶標記的那一行。上限 60 秒，工作目錄是直譯器自己的資料夾（IDE 所在的專案資料夾不在 import path 上）。沒安裝、匯入失敗、逾時、答非所問都是 `LanguageServiceException`，給使用者的只有例外的名稱（訊息可能帶路徑，寫進 log） |
+| `metadata_probe.py`(125) | `read_metadata(profile, interpreter, timeout)`：用執行腳本的那個直譯器跑一段只用標準函式庫、語法不超過 3.8 的固定腳本（`PROBE_SCRIPT`）：匯入 executor 模組，把 `executor.event_dict` 的每個名稱寫成 JSON（`inspect.signature`、`inspect.getdoc`、`__code__` 的檔案與行、`importlib.metadata.version`）。匯入時套件印的東西導到 stderr，答案是 stdout 上帶標記的那一行。上限 60 秒，工作目錄是直譯器自己的資料夾（IDE 所在的專案資料夾不在 import path 上）。沒安裝、匯入失敗、逾時、答非所問都是 `LanguageServiceException`，給使用者的只有例外的名稱（訊息可能帶路徑，寫進 log） |
 | `json_scan.py`(274) | JSON 文字裡每個東西的位置。`tokens()` 切詞（沒關的字串到行尾為止）；`locate(text)` 把是 JSON 的文字讀成帶起訖 offset 的 `Located`（還沒關的容器在文字結尾關上，打到一半的腳本也讀得出來），給診斷、懸停、跳到定義用；`context_at(text, offset)` 只讀游標之前的文字（不必是 JSON），回傳那裡還開著的物件與陣列（`Frame`：在第幾個元素、陣列的第一個字串、物件目前的 key 與已經寫過的 key），給補全用；`LineIndex` 在 offset 與 LSP 的行／UTF-16 欄之間轉換。都不用遞迴 |
 | `action_adapter.py`(343) | `ActionLanguageAdapter(profile, metadata, words)`：**補全**（動作名稱的位置給關鍵字，框架自己的在前、Python 內建在後；引數名稱的位置給該關鍵字還沒給過的參數，游標之後已經寫的也算；物件最上層給框架的 key；不在字串裡時連引號一起給）、**診斷**（`unknown-keyword`、`unknown-parameter`，兩者用 `difflib` 建議最接近的名稱；`missing-parameter`、`too-many-values`、`too-few-values`、`action-shape`、`actions-not-list`、`json-syntax`；訊息從傳進來的字典 `words` 取，所以是 IDE 的語言，並帶上回答的框架版本）、**懸停**（關鍵字的簽名＋說明；參數的型別與必填／選填）、**跳到定義**（關鍵字說得出檔案與行時才有這個能力）。`framework_of(text, metadata)`：物件有某框架的 key 就是它的；清單看用了誰的關鍵字最多（有中繼資料看中繼資料，沒有就看前綴）；其他 JSON 誰的都不是。`syntax_diagnostics()` 用標準的 `json.loads`（框架自己的 `json.load` 收的這裡就收） |
-| `lsp_server.py`(431) | `ActionLanguageServer`：一則協定訊息進、要送出的訊息出（不讀串流、不開執行緒，所以能逐則測試）。`initialize`、`textDocument/didOpen`／`didChange`／`didSave`／`didClose`（回 `publishDiagnostics`）、`completion`、`hover`、`definition`、`shutdown`、`exit`，以及自訂的 `pybreeze/frameworks`（每個框架是 loading／ready／unavailable、版本、關鍵字數、能力、原因）。`offer(metadata)` 註冊 adapter 並重新診斷開著的文件；`decline(framework, reason)`。腳本屬於某個框架就只問那個框架（它的關鍵字還沒到時只報 JSON 語法）；還不屬於誰的新檔案問所有框架。`encode()`／`read_message()` 是 `Content-Length` 封包（上限 64 MB）；`serve(server, stdin, stdout, tasks)` 在**主執行緒**讀訊息（另開執行緒讀 stdin 的話，直譯器結束時還卡在讀取的執行緒會讓行程以致命錯誤收場），慢的工作各自一條執行緒，做完的結果在兩則訊息之間、同一把鎖底下交給伺服器。失敗的請求回 JSON-RPC 錯誤（`-32601`、`-32602`、`-32603`，只帶例外名稱） |
+| `lsp_server.py`(455) | `ActionLanguageServer`：一則協定訊息進、要送出的訊息出（不讀串流、不開執行緒，所以能逐則測試）。`initialize`、`textDocument/didOpen`／`didChange`／`didSave`／`didClose`（回 `publishDiagnostics`）、`completion`、`hover`、`definition`、`shutdown`、`exit`，以及自訂的 `pybreeze/frameworks`（每個框架是 loading／ready／unavailable、版本、關鍵字數、能力、原因）。`offer(metadata)` 註冊 adapter 並重新診斷開著的文件；`decline(framework, reason)`。腳本屬於某個框架就只問那個框架（它的關鍵字還沒到時只報 JSON 語法）；還不屬於誰的新檔案問所有框架。`encode()`／`read_message()` 是 `Content-Length` 封包（上限 64 MB）；`serve(server, stdin, stdout, tasks)` 在**主執行緒**讀訊息（另開執行緒讀 stdin 的話，直譯器結束時還卡在讀取的執行緒會讓行程以致命錯誤收場），慢的工作各自一條執行緒，做完的結果在兩則訊息之間、同一把鎖底下交給伺服器。失敗的請求回 JSON-RPC 錯誤（`-32601`、`-32602`、`-32603`，只帶例外名稱）。YAML 檔（`.yml`、`.yaml`）只問 `offer_workflows(adapter)` 給的 adapter，只在開啟與儲存時診斷：變更通知緊接在補全請求之前，不能等 TestPioneer 半秒 |
+| `framework_process.py`(82) | 向已安裝的框架提問的唯一途徑：`script_interpreter()`（打包版沒有直譯器就拒絕）、`ask_in_child()`（固定引數清單、逾時、工作目錄是直譯器自己的資料夾）、`no_answer()`（stderr 只取例外名稱給使用者，其餘進 log）。`metadata_probe.py` 與 `workflow_probe.py` 共用 |
+| `workflow_probe.py`(54) | 問 TestPioneer（`docs/adr/0014`）：`read_workflow_schema()` 跑 `schema`，`check_workflow(text)` 跑 `validate - --format json --no_file_check`，流程從 stdin 送進去 |
+| `workflow_schema.py`(116) | `WorkflowSchema`：TestPioneer 印出的 JSON Schema，依位置（`("jobs", "steps", ITEM, "with")`）回答有哪些鍵、哪些值；`words()` 是所有鍵，給語法高亮 |
+| `workflow_text.py`(171) | 只看縮排，讀出游標在流程的哪個位置（寫到一半的 YAML 多半無法解析）；`is_workflow()`／`may_be_workflow()` 分辨是不是別的工具的 YAML |
+| `workflow_adapter.py`(102) | `WorkflowLanguageAdapter`：補全、懸停來自 schema，診斷來自 TestPioneer 的 `validate`，訊息是它的原文 |
 
 **MCP 用戶端** `mcp/`（`docs/adr/0011`；不含 Qt）：
 
@@ -458,7 +464,7 @@ first_summary → first_code_review → judge_single_review ┐（評分前一�
 
 ## 13. `pybreeze/extend_multi_language/`
 
-`extend_english.py` 與 `extend_traditional_chinese.py` 各 1011 個鍵，`update_language_dict()` 把它們併進 `je_editor` 的字典，並把 `application_name`（「PyBreeze」）寫進 `language_wrapper.choose_language_dict` 裡每一個語言：這是 PyBreeze 唯一覆寫而非新增的 JEditor 鍵，日文、簡中等 PyBreeze 沒翻譯的語言自帶「JEditor」，不寫的話會蓋過英文退回值。`test_language_parity.py` 守住兩邊鍵值必須對齊，也檢查每個已註冊語言都解得出程式用到的每個鍵；`test_startup_language.py` 在子行程裡用存好的繁中／日文真的啟動主視窗。
+`extend_english.py` 與 `extend_traditional_chinese.py` 各 1014 個鍵，`update_language_dict()` 把它們併進 `je_editor` 的字典，並把 `application_name`（「PyBreeze」）寫進 `language_wrapper.choose_language_dict` 裡每一個語言：這是 PyBreeze 唯一覆寫而非新增的 JEditor 鍵，日文、簡中等 PyBreeze 沒翻譯的語言自帶「JEditor」，不寫的話會蓋過英文退回值。`test_language_parity.py` 守住兩邊鍵值必須對齊，也檢查每個已註冊語言都解得出程式用到的每個鍵；`test_startup_language.py` 在子行程裡用存好的繁中／日文真的啟動主視窗。
 
 `supported_languages.py`(88) 把「支援哪些語言」寫明白：`MAINTAINED`（`MaintainedLanguage`：JEditor 語言包裝器裡的 key、語言選單顯示的名稱、字典）是 PyBreeze 自己維護、每個鍵都有翻譯的語言，目前是 English 與繁體中文；`EDITOR_ONLY` 是 JEditor 自帶、PyBreeze 沒有加任何字串的日本語與简体中文（選了之後編輯器自己的選單會變，PyBreeze 的仍是英文，那不是 PyBreeze 的缺陷）；兩邊都不在的是翻譯外掛註冊的（`who_translates()` 回 `Owner.PLUGIN`）。字串屬於定義那個鍵的一方，兩邊只在 `REWORDED_JEDITOR_KEYS` 重疊（`application_name`、`plugin_browser_*`、`plugin_menu_*`：JEditor 的鍵，PyBreeze 在自己維護的語言裡用自己的說法）。`update_language_dict()` 照 `MAINTAINED` 逐一把字典併進 `choose_language_dict[key]`（JEditor 沒有那個語言時記 log、其餘照併）；`extend_english.py` 與 `extend_traditional_chinese.py` 因此只剩資料，不再 import JEditor。`test_supported_languages.py` 讀 JEditor 自己的語言清單：有一個語言兩邊都沒列、維護中的字典和第一份鍵不一樣、多出一個和 JEditor 重疊的鍵、三份 README 少寫任何一個語言在選單上的名稱，都會失敗。
 

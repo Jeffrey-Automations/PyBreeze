@@ -58,6 +58,13 @@ LoadDensity（ ``LD_...`` ）的腳本，任何支援 Language Server Protocol �
 **預期結果**：用法說明，其中有 ``--interpreter`` （要詢問哪個 Python 裡安裝的框架）與
 ``--language`` （訊息的語言）。
 
+TestPioneer 流程
+----------------
+
+``steps`` 放在 ``jobs`` 底下的 ``.yml`` 或 ``.yaml`` 檔就是 TestPioneer 流程。它的鍵，以及
+``with:`` 後面的 runner 這類的值，都依照實際安裝的 TestPioneer（0.1.38 以上）印出的 schema 補全。
+它的 ``validate`` 指令找到的問題，會在開啟檔案時與每次儲存時標示出來。其他工具的 YAML 檔不受影響。
+
 如果不成功
 ----------
 

@@ -123,6 +123,8 @@ pybreeze_english_word_dict = {
     "test_pioneer_template_failed": "The template could not be created at {path}: {error}",
     "test_pioneer_template_created": "Template created: {path}",
     "test_pioneer_run_yaml": "Run TestPioneer YAML",
+    "test_pioneer_run_yaml_with_report": "Run TestPioneer YAML and Open Report",
+    "test_pioneer_validate_yaml": "Validate TestPioneer YAML",
     "test_pioneer_not_choose_yaml": "Please choose a YAML file",
     # prthinker code review
     "prthinker_menu_label": "Code Review (prthinker)",
@@ -868,6 +870,7 @@ pybreeze_english_word_dict = {
     "run_window_mail_not_sent": "[Mail] The test report was not sent: {reason}",
     "run_window_no_interpreter": "[Error] No Python interpreter found: {error}",
     "run_window_package_could_not_start": "[Error] {package} could not start: {reason}",
+    "run_window_no_report": "[Error] The run ended without writing a report",
     "run_window_exit_code": "Task exit with code {code}",
     "run_window_process_exited": "[Process exited with code {code}]",
     "run_window_output_still_held":

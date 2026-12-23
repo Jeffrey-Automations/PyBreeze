@@ -18,30 +18,17 @@ someone opened) is not on its import path.
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess  # nosec B404 — a fixed argument list, never a shell
-import sys
-from pathlib import Path
 
-from pybreeze.utils.exception.exception_tags import (
-    language_probe_failed_error,
-    language_probe_no_interpreter_error,
-    language_probe_not_installed_error,
-    language_probe_timeout_error,
-)
+from pybreeze.utils.exception.exception_tags import language_probe_failed_error
 from pybreeze.utils.exception.exceptions import LanguageServiceException
+from pybreeze.utils.language_service.framework_process import ask_in_child, no_answer, script_interpreter
 from pybreeze.utils.language_service.framework_profiles import FrameworkProfile
 from pybreeze.utils.language_service.keyword_metadata import FrameworkMetadata, metadata_from_dict
-from pybreeze.utils.logging.logger import pybreeze_logger
-from pybreeze.utils.packaged_build import is_packaged
-from pybreeze.utils.subprocess_util import no_window_creationflags, utf8_subprocess_env
 
 # How long a framework may take to import and describe itself
 PROBE_TIMEOUT_SECONDS = 60.0
 # What the line that carries the answer starts with: a package may print as it is imported
 _MARKER = "pybreeze-keyword-metadata:"
-# How much of what the child wrote to stderr is logged when it fails
-_LOGGED_STDERR_CHARACTERS = 2000
 
 # Runs in the interpreter that runs the scripts, which may be an older Python
 # than the IDE's: the standard library only, and no syntax newer than 3.8
@@ -113,22 +100,6 @@ def probe_command(profile: FrameworkProfile, interpreter: str) -> list[str]:
     return [interpreter, "-c", PROBE_SCRIPT, profile.executor_module, profile.distribution, _MARKER]
 
 
-def _failure(profile: FrameworkProfile, stderr: str) -> LanguageServiceException:
-    """Why the child gave no answer, from what it wrote to stderr.
-
-    Only the exception's name is kept for the user: its message can carry a
-    path. The rest goes to the log.
-    """
-    pybreeze_logger.info(
-        "metadata_probe.py %s gave no keywords: %s", profile.framework, stderr[-_LOGGED_STDERR_CHARACTERS:])
-    last_line = next((line for line in reversed(stderr.splitlines()) if line.strip()), "")
-    missing = f"No module named '{profile.framework}" in last_line
-    if missing:
-        return LanguageServiceException(language_probe_not_installed_error.format(framework=profile.framework))
-    reason = last_line.split(":", 1)[0].strip() or "no answer"
-    return LanguageServiceException(language_probe_failed_error.format(framework=profile.framework, reason=reason))
-
-
 def read_metadata(
         profile: FrameworkProfile, interpreter: str | None = None,
         timeout_seconds: float = PROBE_TIMEOUT_SECONDS) -> FrameworkMetadata:
@@ -140,27 +111,12 @@ def read_metadata(
     :raises LanguageServiceException: when the framework is not installed there,
         fails to import, takes too long, or answers something that is not metadata
     """
-    if interpreter is None and is_packaged():
-        # A packaged build's own executable is the IDE, not a Python: started
-        # with the probe's arguments it would open another IDE
-        raise LanguageServiceException(language_probe_no_interpreter_error.format(framework=profile.framework))
-    python = shutil.which(interpreter or sys.executable) or interpreter or sys.executable
-    try:
-        done = subprocess.run(  # nosec B603  # nosemgrep — fixed argument list, no shell
-            probe_command(profile, python), capture_output=True, stdin=subprocess.DEVNULL, shell=False,
-            timeout=timeout_seconds, env=utf8_subprocess_env(), cwd=Path(python).resolve().parent,
-            creationflags=no_window_creationflags(), check=False)
-    except subprocess.TimeoutExpired:
-        raise LanguageServiceException(language_probe_timeout_error.format(
-            framework=profile.framework, seconds=round(timeout_seconds))) from None
-    except OSError as error:
-        pybreeze_logger.info("metadata_probe.py %s could not be started: %r", python, error)
-        raise LanguageServiceException(language_probe_failed_error.format(
-            framework=profile.framework, reason=type(error).__name__)) from error
+    python = script_interpreter(profile.framework, interpreter)
+    done = ask_in_child(profile.framework, probe_command(profile, python), timeout_seconds)
     answer = next((line for line in reversed(done.stdout.decode("utf-8", errors="replace").splitlines())
                    if line.startswith(_MARKER)), None)
     if answer is None:
-        raise _failure(profile, done.stderr.decode("utf-8", errors="replace"))
+        raise no_answer(profile.framework, done.stderr)
     try:
         data = json.loads(answer[len(_MARKER):])
     except ValueError as error:

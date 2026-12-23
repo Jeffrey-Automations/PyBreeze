@@ -1,4 +1,4 @@
-"""The action language server's process: its arguments, the frameworks it asks, the language it answers in."""
+"""The language server's process: its arguments, the frameworks it asks, the language it answers in."""
 from __future__ import annotations
 
 import argparse
@@ -12,6 +12,9 @@ from pybreeze.utils.exception.exceptions import LanguageServiceException
 from pybreeze.utils.language_service.framework_profiles import PROFILES, FrameworkProfile
 from pybreeze.utils.language_service.lsp_server import ActionLanguageServer, serve
 from pybreeze.utils.language_service.metadata_probe import read_metadata
+from pybreeze.utils.language_service.workflow_adapter import WorkflowLanguageAdapter
+from pybreeze.utils.language_service.workflow_probe import check_workflow, read_workflow_schema
+from pybreeze.utils.logging.logger import pybreeze_logger
 
 
 def words_of(language: str) -> dict[str, str]:
@@ -41,12 +44,28 @@ def ask_framework(
     return partial(server.offer, metadata)
 
 
+def ask_test_pioneer(server: ActionLanguageServer, interpreter: str | None) -> Callable[[], list[dict]]:
+    """Ask TestPioneer what a workflow may hold, and return what gives *server* the answer.
+
+    Without an answer (it is not installed, or older than 0.1.38) a workflow is
+    shown without completion and diagnostics.
+    """
+    try:
+        schema = read_workflow_schema(interpreter)
+    except LanguageServiceException as error:
+        pybreeze_logger.info("server_main.py no language service for workflows: %s", error)
+        return list
+    return partial(server.offer_workflows,
+                   WorkflowLanguageAdapter(schema, partial(check_workflow, interpreter=interpreter)))
+
+
 def main(arguments: list[str]) -> int:
     """Serve the protocol on standard input and output until the editor says ``exit`` or goes away."""
     parser = argparse.ArgumentParser(
         prog="python -m pybreeze.extend.language_server",
-        description="Language server for WebRunner, AutoControl and LoadDensity action scripts (JSON), "
-                    "speaking the Language Server Protocol on standard input and output.")
+        description="Language server for WebRunner, AutoControl and LoadDensity action scripts (JSON) and "
+                    "TestPioneer workflows (YAML), speaking the Language Server Protocol on standard input "
+                    "and output.")
     parser.add_argument("--interpreter", default=None,
                         help="the Python that runs the scripts, whose installed frameworks are asked for their "
                              "keywords (default: the one running this server)")
@@ -55,5 +74,6 @@ def main(arguments: list[str]) -> int:
     options = parser.parse_args(arguments)
     server = ActionLanguageServer(words_of(options.language), server_version())
     serve(server, sys.stdin.buffer, sys.stdout.buffer,
-          [partial(ask_framework, server, profile, options.interpreter) for profile in PROFILES])
+          [*(partial(ask_framework, server, profile, options.interpreter) for profile in PROFILES),
+           partial(ask_test_pioneer, server, options.interpreter)])
     return 0

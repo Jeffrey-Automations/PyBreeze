@@ -1,10 +1,14 @@
-"""A language server for action scripts: the Language Server Protocol, answered from the frameworks' adapters.
+"""A language server for test scripts: the Language Server Protocol, answered from the frameworks' adapters.
 
 An editor that speaks the protocol (JEditor's own client does) gets the same
 completion, diagnostics, hover and go-to-definition for a WebRunner, an
 AutoControl and a LoadDensity script, from one server. The server is a process
 of its own: what a framework's package does when it is asked about its
 keywords happens there, and at worst the editor loses a list of completions.
+
+A TestPioneer workflow (a YAML file) is answered by the same server from an
+adapter of its own (``workflow_adapter.py``). TestPioneer itself checks it, which
+takes half a second: a workflow is checked as it is opened and saved, not at every change.
 
 Two parts, kept apart so that the first can be tested message by message:
 
@@ -31,8 +35,10 @@ from pybreeze.utils.language_service.action_adapter import (
 from pybreeze.utils.language_service.framework_profiles import PROFILES, profile_of
 from pybreeze.utils.language_service.keyword_metadata import FrameworkMetadata
 from pybreeze.utils.language_service.service_adapter import (
-    CompletionItem, Diagnostic, LanguageService, LanguageServiceRegistry, Position, Range, TextDocument,
+    CompletionItem, Diagnostic, LanguageService, LanguageServiceAdapter, LanguageServiceRegistry, Position, Range,
+    TextDocument,
 )
+from pybreeze.utils.language_service.workflow_schema import WORKFLOW_SUFFIXES
 from pybreeze.utils.logging.logger import pybreeze_logger
 
 SERVER_NAME = "pybreeze-action-language-server"
@@ -109,6 +115,10 @@ def _completion(item: CompletionItem) -> dict:
     return written
 
 
+def _is_yaml(uri: str) -> bool:
+    return uri.lower().endswith(WORKFLOW_SUFFIXES)
+
+
 class _BadParams(Exception):
     """A request whose parameters are not what its method takes."""
 
@@ -139,6 +149,7 @@ class ActionLanguageServer:
         self._registry = LanguageServiceRegistry()
         self._metadata: dict[str, FrameworkMetadata] = {}
         self._unavailable: dict[str, str] = {}
+        self._workflows: LanguageService | None = None
         self.stopped = False
         self._requests: dict[str, Callable[[object], object]] = {
             "initialize": self._initialize,
@@ -171,7 +182,15 @@ class ActionLanguageServer:
         self._metadata[metadata.framework] = metadata
         self._unavailable.pop(metadata.framework, None)
         self._registry.register(ActionLanguageAdapter(profile, metadata, self._words))
-        return [self._published(document) for document in self._documents.values()]
+        return [self._published(document) for document in self._documents.values() if not _is_yaml(document.uri)]
+
+    def offer_workflows(self, adapter: LanguageServiceAdapter) -> list[dict]:
+        """Take what answers for TestPioneer workflows; the open YAML files are checked with it.
+
+        :return: the diagnostics to publish
+        """
+        self._workflows = LanguageService(adapter)
+        return [self._published(document) for document in self._documents.values() if _is_yaml(document.uri)]
 
     def decline(self, framework: str, reason: str) -> list[dict]:
         """Note that *framework*'s keywords cannot be had, and why; its scripts get no answers."""
@@ -198,14 +217,17 @@ class ActionLanguageServer:
             })
         return told
 
-    def _services(self, text: str) -> tuple[list[LanguageService], bool]:
-        """The services to ask about *text*, and whether *text* is known to be one framework's script.
+    def _services(self, document: TextDocument) -> tuple[list[LanguageService], bool]:
+        """The services to ask about *document*, and whether it is known to be one framework's script.
 
         A script that is one framework's is that framework's alone, also when
         its keywords are not at hand. Text that is nobody's yet (a new file) is
         asked of every framework: what it becomes depends on what is completed.
+        A YAML file is a workflow or nobody's, which the workflows' adapter tells.
         """
-        profile = framework_of(text, self._metadata)
+        if _is_yaml(document.uri):
+            return ([self._workflows] if self._workflows is not None else []), True
+        profile = framework_of(document.text, self._metadata)
         if profile is None:
             return [self._registry.service_for(name) for name in self._registry.frameworks()], False
         service = self._registry.service_for(profile.framework)
@@ -277,8 +299,8 @@ class ActionLanguageServer:
 
     def _published(self, document: TextDocument) -> dict:
         """The diagnostics of *document*, as the notification that publishes them."""
-        services, known = self._services(document.text)
-        if known and services:
+        services, known = self._services(document)
+        if (known and services) or _is_yaml(document.uri):
             found = [diagnostic for service in services for diagnostic in service.diagnose(document)]
         else:
             # Any other JSON file, or a script whose framework has no keywords at hand
@@ -288,26 +310,28 @@ class ActionLanguageServer:
             "uri": document.uri, "version": document.version,
             "diagnostics": [_diagnostic(diagnostic) for diagnostic in found]}}
 
-    def _keep(self, uri: object, text: object, version: object) -> list[dict]:
+    def _keep(self, uri: object, text: object, version: object) -> TextDocument:
         if not isinstance(uri, str) or not isinstance(text, str):
             raise _BadParams
         document = TextDocument(uri, text, version if isinstance(version, int) else 0)
         self._documents[uri] = document
-        return [self._published(document)]
+        return document
 
     def _opened(self, params: object) -> list[dict]:
         try:
             given = params["textDocument"]
-            return self._keep(given["uri"], given["text"], given.get("version"))
+            return [self._published(self._keep(given["uri"], given["text"], given.get("version")))]
         except (KeyError, TypeError, AttributeError) as error:
             raise _BadParams from error
 
     def _changed(self, params: object) -> list[dict]:
         try:
             given = params["textDocument"]
-            return self._keep(given["uri"], params["contentChanges"][-1]["text"], given.get("version"))
+            document = self._keep(given["uri"], params["contentChanges"][-1]["text"], given.get("version"))
         except (KeyError, TypeError, IndexError, AttributeError) as error:
             raise _BadParams from error
+        # A change comes just before a completion is asked for, which must not wait for TestPioneer
+        return [] if _is_yaml(document.uri) else [self._published(document)]
 
     def _saved(self, params: object) -> list[dict]:
         try:
@@ -317,7 +341,7 @@ class ActionLanguageServer:
             raise _BadParams from error
         known = self._documents.get(uri)
         if isinstance(text, str):
-            return self._keep(uri, text, known.version if known is not None else 0)
+            return [self._published(self._keep(uri, text, known.version if known is not None else 0))]
         return [self._published(known)] if known is not None else []
 
     def _closed(self, params: object) -> list[dict]:
@@ -340,7 +364,7 @@ class ActionLanguageServer:
         document = self._documents.get(uri)
         if document is None:
             return None
-        return document, position, self._services(document.text)[0]
+        return document, position, self._services(document)[0]
 
     def _completion(self, params: object) -> dict:
         asked = self._asked(params)

@@ -179,6 +179,16 @@ The editor gets all this from a language server, which any editor that speaks th
 python -m pybreeze.extend.language_server [--interpreter /path/to/python] [--language Traditional_Chinese]
 ```
 
+### TestPioneer workflows
+
+A TestPioneer workflow (`.yml` or `.yaml`) gets the same help, from what the installed TestPioneer (0.1.38 or later) says about itself:
+
+- **Completion** — the keys that may still be written at the cursor, and the values of a key that takes a fixed few, such as the runner after `with:`.
+- **Diagnostics** — what TestPioneer's own `validate` finds, in its words, each time the file is opened or saved. The scripts a workflow names are not looked for: they are relative to the folder it is run from.
+- **Hover** — what a key does and which values it takes.
+
+A YAML file of another tool (a GitHub Actions workflow, a compose file) is left alone. In the **TestPioneer** menu, **Validate TestPioneer YAML** also checks that the scripts are there, and **Run TestPioneer YAML and Open Report** runs a workflow, writes its report to `report/` in the working directory and opens it in the Report Viewer.
+
 ### JSON Editor
 
 Edit a JSON file as a **Tree** or as **Text** (**Tools → JSON Editor Tab**). Both are views of one document, so they cannot disagree.
@@ -284,7 +294,7 @@ Loaded plugins appear under their own **Plugins** menu with an About entry and o
 - **English** (default)
 - **Traditional Chinese** (繁體中文)
 
-Menus, dialogs, the reasons a tool refuses its input and the run window's own notices (`[Error] …`, `[Run] …`) all follow the chosen language. Both dictionaries carry the same 1011 keys, and a test enforces that parity so a new string can never land in one language only. English and Traditional Chinese are the languages PyBreeze maintains. The Language menu also lists JEditor's Japanese (日本語) and Simplified Chinese (简体中文), which PyBreeze passes on without translating: picked, JEditor's own menus change and PyBreeze's strings stay in English. Further languages can be added via translation plugins.
+Menus, dialogs, the reasons a tool refuses its input and the run window's own notices (`[Error] …`, `[Run] …`) all follow the chosen language. Both dictionaries carry the same 1014 keys, and a test enforces that parity so a new string can never land in one language only. English and Traditional Chinese are the languages PyBreeze maintains. The Language menu also lists JEditor's Japanese (日本語) and Simplified Chinese (简体中文), which PyBreeze passes on without translating: picked, JEditor's own menus change and PyBreeze's strings stay in English. Further languages can be added via translation plugins.
 
 ---
 
@@ -435,7 +445,7 @@ PyBreeze writes its log to `~/.pybreeze/logs/PyBreeze.log`: UTF-8, appended to b
 | **WebRunner** | Browser driver integration, element location and interaction, web test scripting, reports |
 | **LoadDensity** | Concurrent request simulation, performance metrics, stress scenario management, reports |
 | **MailThunder** | SMTP sending, HTML report delivery, attachments, environment-variable configuration |
-| **TestPioneer** | YAML test definitions, template generation, structured execution; `Install ▸ Automation ▸ Install TestPioneer` installs or upgrades it (0.1.34 and later read a YAML file as UTF-8 whatever the system locale) |
+| **TestPioneer** | YAML test definitions, template generation, structured execution; **Run TestPioneer YAML and Open Report** shows the run in the Report Viewer, **Validate TestPioneer YAML** checks a workflow without running it; `Install ▸ Automation ▸ Install TestPioneer` installs or upgrades it (0.1.38 or later is needed) |
 | **File Automation** | Automated file and directory operations, batch processing |
 | **prthinker** | Chain-of-thought code review of a file or a Pull Request; settings in `~/.pybreeze/prthinker_setting.json`; installed from its own source folder via `Install ▸ Automation ▸ Install prthinker` (needs Python 3.12+) |
 
@@ -506,7 +516,7 @@ PyBreeze/
 | `je_load_density` | Load and stress testing |
 | `je-mail-thunder` | Email automation |
 | `automation-file` | File operation automation |
-| `test_pioneer` (0.1.34 or later) | YAML-based test framework |
+| `test_pioneer` (0.1.38 or later) | YAML-based test framework |
 | `paramiko` (5.1.0) | SSH client support |
 | `jupyterlab` (4.6.7), `jupyter_server` (2.21.1) | Integrated notebook environment |
 | `requests` (2.34.2), `urllib3` (2.8.0) | The HTTP requests of the built-in tools and the AI panels |

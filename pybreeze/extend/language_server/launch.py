@@ -1,9 +1,11 @@
-"""Have JEditor's editors start the action language server for JSON files.
+"""Have JEditor's editors start PyBreeze's language server for JSON and YAML files.
 
 JEditor's editor asks a language server about the file it holds, chosen by the
 file's suffix from ``je_editor.utils.lsp.language_servers.DEFAULT_SERVERS``.
 PyBreeze puts its own server there for ``.json``: the automation scripts are
-JSON, and for any other JSON file the server says only whether it is JSON.
+JSON, and for any other JSON file the server says only whether it is JSON. It
+is there for ``.yml`` and ``.yaml`` too, for TestPioneer's workflows; about any
+other YAML file it says nothing.
 """
 from __future__ import annotations
 
@@ -13,10 +15,11 @@ from pathlib import Path
 from je_editor.utils.lsp.language_servers import DEFAULT_SERVERS
 
 from pybreeze.extend.language_server.packaged_entry import SERVER_ARGUMENT
+from pybreeze.utils.language_service.workflow_schema import WORKFLOW_SUFFIXES
 from pybreeze.utils.packaged_build import is_packaged
 
 # The files the server answers for
-ACTION_SCRIPT_SUFFIX = ".json"
+SERVED_SUFFIXES = (".json", *WORKFLOW_SUFFIXES)
 _ENTRY = Path(__file__).with_name("__main__.py")
 
 
@@ -41,5 +44,6 @@ def server_command(interpreter: str | None, language: str) -> list[str]:
 
 
 def offer_to_jeditor(interpreter: str | None, language: str) -> None:
-    """Make the action language server the one JEditor's editors start for a JSON file."""
-    DEFAULT_SERVERS[ACTION_SCRIPT_SUFFIX] = server_command(interpreter, language)
+    """Make PyBreeze's language server the one JEditor's editors start for a JSON or a YAML file."""
+    for suffix in SERVED_SUFFIXES:
+        DEFAULT_SERVERS[suffix] = server_command(interpreter, language)
