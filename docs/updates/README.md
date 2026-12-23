@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261223-02 | 2026-12-23 | The Install menu installs TestPioneer with its runners | #done #testpioneer #menu | [2026-12](2026-12.md) |
 | U-20261223-01 | 2026-12-23 | TestPioneer workflows are checked in the editor and run with their report | #done #testpioneer #language-service #menu | [2026-12](2026-12.md) |
 | U-20261213-01 | 2026-12-13 | Two MCP tests no longer race the messages they wait on | #incident #mcp #tests | [2026-12](2026-12.md) |
 | U-20261117-01 | 2026-11-17 | The interpreter chosen under Python Env is kept between starts | #done #bugfix | [2026-11](2026-11.md) |
@@ -738,7 +739,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | File | Period | Entries |
 |---|---|---:|
-| [2026-12.md](2026-12.md) | 2026-12 | 2 |
+| [2026-12.md](2026-12.md) | 2026-12 | 3 |
 | [2026-11.md](2026-11.md) | 2026-11 | 18 |
 | [2026-09.md](2026-09.md) | 2026-09 | 218 |
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 120 |

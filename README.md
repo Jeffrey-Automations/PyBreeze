@@ -445,7 +445,7 @@ PyBreeze writes its log to `~/.pybreeze/logs/PyBreeze.log`: UTF-8, appended to b
 | **WebRunner** | Browser driver integration, element location and interaction, web test scripting, reports |
 | **LoadDensity** | Concurrent request simulation, performance metrics, stress scenario management, reports |
 | **MailThunder** | SMTP sending, HTML report delivery, attachments, environment-variable configuration |
-| **TestPioneer** | YAML test definitions, template generation, structured execution; **Run TestPioneer YAML and Open Report** shows the run in the Report Viewer, **Validate TestPioneer YAML** checks a workflow without running it; `Install ▸ Automation ▸ Install TestPioneer` installs or upgrades it (0.1.38 or later is needed) |
+| **TestPioneer** | YAML test definitions, template generation, structured execution; **Run TestPioneer YAML and Open Report** shows the run in the Report Viewer, **Validate TestPioneer YAML** checks a workflow without running it; `Install ▸ Automation ▸ Install TestPioneer` installs or upgrades it with its runners (0.1.38 or later is needed) |
 | **File Automation** | Automated file and directory operations, batch processing |
 | **prthinker** | Chain-of-thought code review of a file or a Pull Request; settings in `~/.pybreeze/prthinker_setting.json`; installed from its own source folder via `Install ▸ Automation ▸ Install prthinker` (needs Python 3.12+) |
 
