@@ -61,12 +61,13 @@ The layers are presentation (`pybreeze_ui/`), then execution (`extend/`), then f
   a spawned process, which re-runs the executable. From source it runs them in a plain worker script
   (`python -I -S -c`), so a launch script without the guard is safe. Both scripts first ask
   `extend/language_server/packaged_entry.served_instead()`: started with `--action-language-server`
-  as its first argument the process is the action language server and opens no window, which is how
+  as its first argument the process is the language server and opens no window, which is how
   a packaged build, having no interpreter of its own, runs the server; with `--build-info` it prints
   whether it counts as packaged (`utils/packaged_build.is_packaged()`) and ends.
-- **The action language server**: `python -m pybreeze.extend.language_server [--interpreter <python>]
+- **The language server**: `python -m pybreeze.extend.language_server [--interpreter <python>]
   [--language <JEditor's name for it>]` speaks the Language Server Protocol on standard input and output
-  for WebRunner, AutoControl and LoadDensity scripts (`.json`): `initialize`, `textDocument/didOpen`,
+  for WebRunner, AutoControl and LoadDensity scripts (`.json`) and TestPioneer workflows (`.yml`, `.yaml`;
+  checked as they are opened and saved, not at every change): `initialize`, `textDocument/didOpen`,
   `didChange`, `didSave`, `didClose` (answered with `publishDiagnostics`), `completion`, `hover`,
   `definition`, `shutdown`, `exit`, and `pybreeze/frameworks` (each framework's state, version, keyword
   count and capabilities). The IDE starts it by the path of its `__main__.py`, never with `-m`.
@@ -228,7 +229,8 @@ MCP Client → Calls → Open in Report Viewer → ReportViewerGUI.show_report(M
 - **A further framework for the language service**: one `FrameworkProfile` in
   `utils/language_service/framework_profiles.py` (its package, its key in an object-shaped script, its
   executor module, its keywords' prefix). The adapter, the server and the Automation Keywords tab read
-  `PROFILES`; the keywords themselves come from the installed package (`docs/adr/0010`).
+  `PROFILES`; the keywords themselves come from the installed package (`docs/adr/0010`). A framework whose
+  scripts are no action lists has an adapter of its own, as TestPioneer's workflows do (`docs/adr/0014`).
 - **A further edit in the JSON editor**: a pure function in `utils/json_format/json_tree_edit.py` (a new tree
   from the old one and a path) and a control in `tools_gui/json_tree_panel.py` that emits `edit_asked`.
   The tab makes the edit, records it for Undo and shows both views again (`docs/adr/0009`).
@@ -265,7 +267,7 @@ MCP Client → Calls → Open in Report Viewer → ReportViewerGUI.show_report(M
   | `actually_color_dict` | `pyside_ui.main_ui.save_settings.user_color_setting_file` | `show_code_window/code_window.py`, `automation_menu/auto_control_menu/build_autocontrol_menu.py`, `design/tokens.py` (a state's colour), `tools_gui/diff_gui.py` (the diff's line colours: `diff_added_marker_color`, `diff_removed_marker_color`, `syntax_keyword_color`, `blame_annotation_color`) |
   | `RedirectStdErr` | `utils.redirect_manager.redirect_manager_class` | `code_result_logs.py` (the handler `EditorMain` hooks onto every logger to show records in Code Result; PyBreeze raises its level to `WARNING`) |
   | `user_setting_dict` | `pyside_ui.main_ui.save_settings.user_setting_file` | `editor_main/main_ui.py` (`open_main_window()` makes a `theme` given to `start_editor()` the saved `ui_style`, which `EditorMain.startup_setting()` applies over any theme applied before it) |
-  | `DEFAULT_SERVERS` | `utils.lsp.language_servers` | `extend/language_server/launch.py` (PyBreeze's action language server is put there for `.json`; JEditor's `LspClient.start_for()` reads the table through `server_command()`, which also wants the command to exist, and `CodeEditor.start_language_server()` starts what it names) |
+  | `DEFAULT_SERVERS` | `utils.lsp.language_servers` | `extend/language_server/launch.py` (PyBreeze's language server is put there for `.json`, `.yml` and `.yaml`; JEditor's `LspClient.start_for()` reads the table through `server_command()`, which also wants the command to exist, and `CodeEditor.start_language_server()` starts what it names) |
 
   PyBreeze also relies on `EditorWidget`'s `current_file`, `code_edit`, `file_encoding`,
   `line_ending`, `mark_ignore_next_file_change()` and `mark_saved()`, on its private `_file_watcher`,
@@ -299,9 +301,18 @@ MCP Client → Calls → Open in Report Viewer → ReportViewerGUI.show_report(M
   `automation_file` and `je_mail_thunder` run as `python -m <pkg> --execute_str/--execute_file`
   (`extend/process_executor/python_task_process_manager.py`). The distribution depends on
   `automation-file[all]` so FileAutomation storage backends and GUI stay installed after the extras split.
-  TestPioneer runs as
-  `python -m test_pioneer -e <yaml>` through the same manager's `start_module_process`
-  (`extend/process_executor/test_pioneer/`).
+  TestPioneer runs through the same manager's `start_module_process`
+  (`extend/process_executor/test_pioneer/`) as `python -m test_pioneer -e <yaml>`,
+  `run <yaml> --report_formats json,html,junit --report_path <folder>` (the report viewer then opens
+  `<folder>/testpioneer-junit.xml`) and `validate <yaml>`. The Install menu asks for `test_pioneer[all]`:
+  from TestPioneer 1.0 on, an installation without extras brings no runner. The distribution names the
+  runner packages itself and needs no extra.
+- **TestPioneer's description of a workflow** (0.1.38 or later): the language service and the highlighter ask
+  the installed TestPioneer in a child process (`utils/language_service/workflow_probe.py`). They rely on
+  `schema` printing a JSON Schema whose `properties`, `items`, `enum`, `description`, `$defs` and
+  `#/$defs/` references describe the keys, on `validate - --format json --no_file_check` reading a workflow
+  from standard input and printing `files[].diagnostics[]` with `severity`, `code`, `message`, `line` and
+  `column` (from 1), and on the steps being under `jobs.steps`. `test_workflow_probe.py` asks the installed one.
 - **The automation packages' keywords**: the language service asks `je_web_runner`, `je_auto_control` and
   `je_load_density` for their keywords in a child process (`utils/language_service/metadata_probe.py`), and
   relies on each having `<package>.utils.executor.action_executor` with a module-level `executor` whose

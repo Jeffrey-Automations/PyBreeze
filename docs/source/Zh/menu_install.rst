@@ -28,7 +28,7 @@ Automation 子選單
    * - **Install MailThunder**
      - 執行 ``pip install -U je_mail_thunder``
    * - **Install TestPioneer**
-     - 執行 ``pip install -U test_pioneer``
+     - 執行 ``pip install -U test_pioneer[all]``：TestPioneer 與它的網頁、API、負載、檔案 runner
    * - **Install prthinker (code review)**
      - prthinker 不在 PyPI 上。第一次會詢問它的原始碼資料夾並記下來，
        之後執行 ``pip install -U <資料夾>[runner]``

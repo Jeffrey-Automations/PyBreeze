@@ -24,7 +24,8 @@ PYPI_PACKAGES: tuple[tuple[str, str], ...] = (
     ("install_menu_webrunner", "je_web_runner"),
     ("install_menu_automation_file", "automation_file"),
     ("install_menu_mail_thunder", "je_mail_thunder"),
-    ("install_menu_test_pioneer", "test_pioneer"),
+    # With its runners: from version 1.0 on, TestPioneer installs none without an extra
+    ("install_menu_test_pioneer", "test_pioneer[all]"),
 )
 
 

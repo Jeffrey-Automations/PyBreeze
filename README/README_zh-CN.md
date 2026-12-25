@@ -62,23 +62,23 @@ PyBreeze 开箱即用，涵盖自动化测试的完整范围：
 
 | 维度 | 模块 | 功能 |
 |---|---|---|
-| **API** | [APITestka](https://github.com/Integration-Automation/APITestka) | RESTful 测试，包含请求构建器、响应分析器、Mock 服务器与断言 |
-| **Web** | [WebRunner](https://github.com/Integration-Automation/WebRunner) | 由浏览器驱动的交互与测试，集成驱动程序与元素定位器 |
-| **GUI** | [AutoControl](https://github.com/Integration-Automation/AutoControlGUI) | 桌面自动化：图像识别、坐标、键盘／鼠标控制与录制 |
-| **Load** | [LoadDensity](https://github.com/Integration-Automation/LoadDensity) | 高并发性能测试，检验系统在压力下的稳定性 |
+| **API** | [APITestka](https://github.com/Jeffrey-Automations/APITestka) | RESTful 测试，包含请求构建器、响应分析器、Mock 服务器与断言 |
+| **Web** | [WebRunner](https://github.com/Jeffrey-Automations/WebRunner) | 由浏览器驱动的交互与测试，集成驱动程序与元素定位器 |
+| **GUI** | [AutoControl](https://github.com/Jeffrey-Automations/AutoControlGUI) | 桌面自动化：图像识别、坐标、键盘／鼠标控制与录制 |
+| **Load** | [LoadDensity](https://github.com/Jeffrey-Automations/LoadDensity) | 高并发性能测试，检验系统在压力下的稳定性 |
 
 此外还有：
 
-- **文件自动化** — 通过 [automation-file](https://github.com/Integration-Automation/FileAutomation) 进行文件与目录操作
-- **邮件自动化** — 通过 [MailThunder](https://github.com/Integration-Automation/MailThunder) 投递报告
-- **测试框架** — 通过 [TestPioneer](https://github.com/Integration-Automation/TestPioneer) 进行 YAML 驱动的执行
+- **文件自动化** — 通过 [automation-file](https://github.com/Jeffrey-Automations/FileAutomation) 进行文件与目录操作
+- **邮件自动化** — 通过 [MailThunder](https://github.com/Jeffrey-Automations/MailThunder) 投递报告
+- **测试框架** — 通过 [TestPioneer](https://github.com/Jeffrey-Automations/TestPioneer) 进行 YAML 驱动的执行
 
 每个模块的菜单结构都相同：**Run**（单个脚本、整个目录批量运行，可选择是否以邮件发送报告）、**Help**（文档与 GitHub 以 IDE 内的浏览器标签页打开）、**Project**（生成模板目录），有原生 GUI 的模块还会提供一个 GUI 标签页。
 
 ### IDE 核心
 
 - **自动化关键字集** — 在 JEditor 的语言支持之上，为 `.json` 注册了 `AT_*` / GUI / Web / Load 关键字集，为 `.yml` 和 `.yaml` 注册了 TestPioneer 的结构定义。JEditor 目前还不会为它们着色：它用自己针对这些扩展名的规则高亮，不会用到注册的关键字
-- **代码编辑器** — 基于 [JEditor](https://github.com/Integration-Automation/JEDITOR) 构建：标签页、项目树、格式检查、调试器、变量查看器（IPython 控制台的变量，或暂停中的调试器的局部变量）、终端以及 git 客户端面板
+- **代码编辑器** — 基于 [JEditor](https://github.com/lightweight-editor/JEDITOR) 构建：标签页、项目树、格式检查、调试器、变量查看器（IPython 控制台的变量，或暂停中的调试器的局部变量）、终端以及 git 客户端面板
 - **导航面板** — 侧边栏的一个面板，在活动栏有自己的图标，把菜单里的功能列成一棵树（自动化、工具、设置）：在搜索框输入名称即可找到工具或命令，按 Enter 或双击即可打开。第一次启动时显示的就是它；从活动栏或 **视图 ▸ Navigation** 切换到它，退出时打开着哪个面板，下次启动就显示哪个
 - **小屏幕也放得下** — 工具标签页需要的宽度不会超过 60 个字高：一行按钮放不下时会换到下一行，而不是把窗口撑得比屏幕还宽
 - **脚本执行** — 单个或批量运行，每次运行都有自己的窗口和 Stop 按钮（Run ▸ Stop All Program 会全部停止），运行中关闭窗口时会先询问是否停止；动作文件以路径传入，而前台标签页中的脚本若超出 Windows 命令行的长度上限（约 32 KB），会改经临时文件传递
@@ -178,6 +178,16 @@ PyBreeze 不保存任何关键字数据。每个框架都由运行你脚本的�
 ```bash
 python -m pybreeze.extend.language_server [--interpreter /path/to/python] [--language Traditional_Chinese]
 ```
+
+### TestPioneer 流程
+
+TestPioneer 的流程文件（`.yml` 或 `.yaml`）也有同样的帮助，内容来自实际安装的 TestPioneer（0.1.38 及以上）对自己的说明：
+
+- **补全** — 光标处还可以写的键，以及只接受固定几种值的键可用的值，例如 `with:` 后面的 runner。
+- **诊断** — 每次打开或保存文件时，显示 TestPioneer 自己的 `validate` 找到的问题，使用它的原文。不会检查流程提到的脚本是否存在：那些路径相对于运行时所在的文件夹。
+- **悬停说明** — 这个键的作用，以及它接受哪些值。
+
+其他工具的 YAML 文件（GitHub Actions 流程、compose 文件）不受影响。在 **TestPioneer** 菜单中，**Validate TestPioneer YAML** 还会检查脚本是否存在；**Run TestPioneer YAML and Open Report** 会运行流程、把报告写到工作目录的 `report/`，并在报告查看器中打开。
 
 ### JSON 编辑器
 
@@ -284,7 +294,7 @@ PyBreeze 继承了 JEditor 的插件架构，会从工作目录下的 `jeditor_p
 - **English**（默认）
 - **繁體中文**（Traditional Chinese）
 
-菜单、对话框、工具拒绝输入时给出的原因，以及运行窗口自身的提示（`[Error] …`、`[Run] …`）都会跟随所选语言。两份词典包含同样的 1011 个键，并有测试确保两者一致，因此新字符串绝不会只出现在一种语言中。English 与繁體中文是 PyBreeze 自己维护的语言。语言菜单还列出 JEditor 的日文（日本語）与简体中文，PyBreeze 只是原样提供、没有翻译：选择后 JEditor 自己的菜单会随之改变，PyBreeze 的字符串则保持英文。其他语言可以通过翻译插件添加。
+菜单、对话框、工具拒绝输入时给出的原因，以及运行窗口自身的提示（`[Error] …`、`[Run] …`）都会跟随所选语言。两份词典包含同样的 1014 个键，并有测试确保两者一致，因此新字符串绝不会只出现在一种语言中。English 与繁體中文是 PyBreeze 自己维护的语言。语言菜单还列出 JEditor 的日文（日本語）与简体中文，PyBreeze 只是原样提供、没有翻译：选择后 JEditor 自己的菜单会随之改变，PyBreeze 的字符串则保持英文。其他语言可以通过翻译插件添加。
 
 ---
 
@@ -377,7 +387,7 @@ pip install pybreeze_dev
 ### 从源码安装
 
 ```bash
-git clone https://github.com/Integration-Automation/PyBreeze.git
+git clone https://github.com/Jeffrey-Automations/PyBreeze.git
 cd PyBreeze
 pip install -r requirements.txt
 ```
@@ -434,7 +444,7 @@ PyBreeze 的日志写在 `~/.pybreeze/logs/PyBreeze.log`：UTF-8，每次运行�
 | **WebRunner** | 浏览器驱动集成、元素定位与交互、Web 测试脚本、报告 |
 | **LoadDensity** | 并发请求模拟、性能指标、压力场景管理、报告 |
 | **MailThunder** | SMTP 发送、HTML 报告投递、附件、环境变量配置 |
-| **TestPioneer** | YAML 测试定义、模板生成、结构化执行；`Install ▸ Automation ▸ Install TestPioneer` 可安装或升级（0.1.34 起无论系统区域设置，都以 UTF-8 读取 YAML 文件） |
+| **TestPioneer** | YAML 测试定义、模板生成、结构化执行；**Run TestPioneer YAML and Open Report** 会把这次运行显示在报告查看器，**Validate TestPioneer YAML** 只检查流程、不运行；`Install ▸ Automation ▸ Install TestPioneer` 可连同它的 runner 一起安装或升级（需要 0.1.38 及以上） |
 | **File Automation** | 自动化文件与目录操作、批量处理 |
 | **prthinker** | 对文件或 Pull Request 进行思维链代码审查；设置保存在 `~/.pybreeze/prthinker_setting.json`；通过 `Install ▸ Automation ▸ Install prthinker` 从它自己的源码文件夹安装（需要 Python 3.12+） |
 
@@ -500,7 +510,7 @@ PyBreeze/
 | `je_load_density` | 负载与压力测试 |
 | `je-mail-thunder` | 邮件自动化 |
 | `automation-file` | 文件操作自动化 |
-| `test_pioneer`（0.1.34 及以上） | 基于 YAML 的测试框架 |
+| `test_pioneer`（0.1.38 及以上） | 基于 YAML 的测试框架 |
 | `paramiko`（5.1.0） | SSH 客户端支持 |
 | `jupyterlab`（4.6.6）、`jupyter_server`（2.21.1） | 集成的笔记本环境 |
 | `requests`（2.34.2）、`urllib3`（2.8.0） | 内置工具与 AI 面板的 HTTP 请求 |

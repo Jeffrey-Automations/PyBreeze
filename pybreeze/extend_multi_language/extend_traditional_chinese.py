@@ -121,6 +121,8 @@ pybreeze_traditional_chinese_word_dict = {
     "test_pioneer_template_failed": "無法在 {path} 建立範本：{error}",
     "test_pioneer_template_created": "已建立範本：{path}",
     "test_pioneer_run_yaml": "執行 TestPioneer YAML",
+    "test_pioneer_run_yaml_with_report": "執行 TestPioneer YAML 並開啟報告",
+    "test_pioneer_validate_yaml": "驗證 TestPioneer YAML",
     "test_pioneer_not_choose_yaml": "請選擇 YAML 檔案",
     # prthinker code review
     "prthinker_menu_label": "程式碼審查（prthinker）",
@@ -898,6 +900,7 @@ pybreeze_traditional_chinese_word_dict = {
     "run_window_mail_not_sent": "[郵件] 沒有寄出測試報告：{reason}",
     "run_window_no_interpreter": "[錯誤] 找不到 Python 直譯器：{error}",
     "run_window_package_could_not_start": "[錯誤] 無法啟動 {package}：{reason}",
+    "run_window_no_report": "[錯誤] 執行結束，但沒有寫出報告",
     "run_window_exit_code": "執行結束，結束代碼 {code}",
     "run_window_process_exited": "[行程已結束，結束代碼 {code}]",
     "run_window_output_still_held": "[這次執行啟動的某個行程仍握著輸出；它之後寫出的內容不會顯示]",

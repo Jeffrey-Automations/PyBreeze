@@ -28,7 +28,7 @@ Installs the automation module packages via pip.
    * - **Install MailThunder**
      - Runs ``pip install -U je_mail_thunder``
    * - **Install TestPioneer**
-     - Runs ``pip install -U test_pioneer``
+     - Runs ``pip install -U test_pioneer[all]``: TestPioneer with its web, API, load and file runners
    * - **Install prthinker (code review)**
      - prthinker is not on PyPI. The first time, asks for its source folder and
        remembers it; then runs ``pip install -U <folder>[runner]``

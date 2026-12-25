@@ -285,8 +285,18 @@ TestPioneer Menu
    * - **Run TestPioneer YAML**
      - Opens a file dialog to select a ``.yml`` or ``.yaml`` file and executes the test
        definitions within it.
+   * - **Run TestPioneer YAML and Open Report**
+     - Runs the selected file with ``python -m test_pioneer run``, writes its report
+       (JSON, HTML and JUnit XML) to ``report`` in the IDE's working directory, whatever the
+       file says, and opens it in the Report Viewer. The run's exit code is its result.
+   * - **Validate TestPioneer YAML**
+     - Checks the selected file with ``python -m test_pioneer validate`` and lists what is
+       wrong, with its line and column. No step is run.
    * - **Help > Open TestPioneer GitHub**
      - Opens the TestPioneer GitHub repository (its README is its manual) in a browser tab.
+
+An open workflow is also completed and checked in the editor: see
+:doc:`tutorials/t09_keywords_language_service`. TestPioneer 0.1.38 or later is needed.
 
 Code Review (prthinker) Menu
 ----------------------------

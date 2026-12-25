@@ -64,6 +64,15 @@ Protocol can start it:
 **Expected result**: the usage text, with ``--interpreter`` (the Python whose installed
 frameworks are asked) and ``--language`` (the language of the messages).
 
+TestPioneer workflows
+---------------------
+
+A ``.yml`` or ``.yaml`` file with its ``steps`` under ``jobs`` is a TestPioneer workflow.
+Its keys, and values such as the runner after ``with:``, are completed from the schema the
+installed TestPioneer (0.1.38 or later) prints. What its ``validate`` command finds is
+marked when the file is opened and each time it is saved. A YAML file of another tool is
+left alone.
+
 If it does not work
 -------------------
 

@@ -62,23 +62,23 @@ PyBreeze covers the full spectrum of automation testing out of the box:
 
 | Dimension | Module | What it does |
 |---|---|---|
-| **API** | [APITestka](https://github.com/Integration-Automation/APITestka) | RESTful testing with request builders, response analyzers, mock servers and assertions |
-| **Web** | [WebRunner](https://github.com/Integration-Automation/WebRunner) | Browser-driven interaction and testing with driver and locator integration |
-| **GUI** | [AutoControl](https://github.com/Integration-Automation/AutoControlGUI) | Desktop automation via image recognition, coordinates, keyboard/mouse control and recording |
-| **Load** | [LoadDensity](https://github.com/Integration-Automation/LoadDensity) | High-concurrency performance testing for stability under pressure |
+| **API** | [APITestka](https://github.com/Jeffrey-Automations/APITestka) | RESTful testing with request builders, response analyzers, mock servers and assertions |
+| **Web** | [WebRunner](https://github.com/Jeffrey-Automations/WebRunner) | Browser-driven interaction and testing with driver and locator integration |
+| **GUI** | [AutoControl](https://github.com/Jeffrey-Automations/AutoControlGUI) | Desktop automation via image recognition, coordinates, keyboard/mouse control and recording |
+| **Load** | [LoadDensity](https://github.com/Jeffrey-Automations/LoadDensity) | High-concurrency performance testing for stability under pressure |
 
 Plus:
 
-- **File Automation** — file and directory operations via [automation-file](https://github.com/Integration-Automation/FileAutomation)
-- **Mail Automation** — report delivery via [MailThunder](https://github.com/Integration-Automation/MailThunder)
-- **Test Framework** — YAML-driven execution via [TestPioneer](https://github.com/Integration-Automation/TestPioneer)
+- **File Automation** — file and directory operations via [automation-file](https://github.com/Jeffrey-Automations/FileAutomation)
+- **Mail Automation** — report delivery via [MailThunder](https://github.com/Jeffrey-Automations/MailThunder)
+- **Test Framework** — YAML-driven execution via [TestPioneer](https://github.com/Jeffrey-Automations/TestPioneer)
 
 Each module gets the same menu shape: **Run** (single script, batch directory, with or without an emailed report), **Help** (docs and GitHub open as in-IDE browser tabs), **Project** (scaffold a template directory), and where available a native GUI tab.
 
 ### IDE core
 
 - **Automation keyword sets** — the `AT_*` / GUI / Web / Load keyword sets are registered for `.json`, and TestPioneer's schema for `.yml` and `.yaml`, on top of JEditor's language support. JEditor does not colour them yet: it highlights those files with its own rules for the suffix, which leave registered keywords out
-- **Code editor** — built on [JEditor](https://github.com/Integration-Automation/JEDITOR): tabs, project tree, format checker, debugger, variable inspector (the IPython console's variables, or a paused debugger's locals), terminal and a git client pane
+- **Code editor** — built on [JEditor](https://github.com/lightweight-editor/JEDITOR): tabs, project tree, format checker, debugger, variable inspector (the IPython console's variables, or a paused debugger's locals), terminal and a git client pane
 - **Navigation panel** — a view of the side bar, with its own icon in the activity bar, lists what the menus hold as one tree (Automation, Tools, Settings): type in its box to find a tool or a command by name, then press Enter or double-click to open it. It is the view shown on a first start; the activity bar or **View ▸ Navigation** switches to it, and the view left open is the one shown at the next start
 - **Fits a small screen** — a tool tab never asks for more than 60 font heights of width: a row of buttons too long for the tab wraps onto the next line instead of pushing the window wider than the display
 - **Script execution** — single or batch, each run in a window of its own with a Stop button (Run ▸ Stop All Program stops them all), which asks whether to stop the run when it is closed while the run goes on; action files are passed by path, and a script from the tab in front that is too long for a Windows command line (~32 KB) goes through a temporary file
@@ -178,6 +178,16 @@ The editor gets all this from a language server, which any editor that speaks th
 ```bash
 python -m pybreeze.extend.language_server [--interpreter /path/to/python] [--language Traditional_Chinese]
 ```
+
+### TestPioneer workflows
+
+A TestPioneer workflow (`.yml` or `.yaml`) gets the same help, from what the installed TestPioneer (0.1.38 or later) says about itself:
+
+- **Completion** — the keys that may still be written at the cursor, and the values of a key that takes a fixed few, such as the runner after `with:`.
+- **Diagnostics** — what TestPioneer's own `validate` finds, in its words, each time the file is opened or saved. The scripts a workflow names are not looked for: they are relative to the folder it is run from.
+- **Hover** — what a key does and which values it takes.
+
+A YAML file of another tool (a GitHub Actions workflow, a compose file) is left alone. In the **TestPioneer** menu, **Validate TestPioneer YAML** also checks that the scripts are there, and **Run TestPioneer YAML and Open Report** runs a workflow, writes its report to `report/` in the working directory and opens it in the Report Viewer.
 
 ### JSON Editor
 
@@ -284,7 +294,7 @@ Loaded plugins appear under their own **Plugins** menu with an About entry and o
 - **English** (default)
 - **Traditional Chinese** (繁體中文)
 
-Menus, dialogs, the reasons a tool refuses its input and the run window's own notices (`[Error] …`, `[Run] …`) all follow the chosen language. Both dictionaries carry the same 1011 keys, and a test enforces that parity so a new string can never land in one language only. English and Traditional Chinese are the languages PyBreeze maintains. The Language menu also lists JEditor's Japanese (日本語) and Simplified Chinese (简体中文), which PyBreeze passes on without translating: picked, JEditor's own menus change and PyBreeze's strings stay in English. Further languages can be added via translation plugins.
+Menus, dialogs, the reasons a tool refuses its input and the run window's own notices (`[Error] …`, `[Run] …`) all follow the chosen language. Both dictionaries carry the same 1014 keys, and a test enforces that parity so a new string can never land in one language only. English and Traditional Chinese are the languages PyBreeze maintains. The Language menu also lists JEditor's Japanese (日本語) and Simplified Chinese (简体中文), which PyBreeze passes on without translating: picked, JEditor's own menus change and PyBreeze's strings stay in English. Further languages can be added via translation plugins.
 
 ---
 
@@ -378,7 +388,7 @@ pip install pybreeze_dev
 ### From source
 
 ```bash
-git clone https://github.com/Integration-Automation/PyBreeze.git
+git clone https://github.com/Jeffrey-Automations/PyBreeze.git
 cd PyBreeze
 pip install -r requirements.txt
 ```
@@ -435,7 +445,7 @@ PyBreeze writes its log to `~/.pybreeze/logs/PyBreeze.log`: UTF-8, appended to b
 | **WebRunner** | Browser driver integration, element location and interaction, web test scripting, reports |
 | **LoadDensity** | Concurrent request simulation, performance metrics, stress scenario management, reports |
 | **MailThunder** | SMTP sending, HTML report delivery, attachments, environment-variable configuration |
-| **TestPioneer** | YAML test definitions, template generation, structured execution; `Install ▸ Automation ▸ Install TestPioneer` installs or upgrades it (0.1.34 and later read a YAML file as UTF-8 whatever the system locale) |
+| **TestPioneer** | YAML test definitions, template generation, structured execution; **Run TestPioneer YAML and Open Report** shows the run in the Report Viewer, **Validate TestPioneer YAML** checks a workflow without running it; `Install ▸ Automation ▸ Install TestPioneer` installs or upgrades it with its runners (0.1.38 or later is needed) |
 | **File Automation** | Automated file and directory operations, batch processing |
 | **prthinker** | Chain-of-thought code review of a file or a Pull Request; settings in `~/.pybreeze/prthinker_setting.json`; installed from its own source folder via `Install ▸ Automation ▸ Install prthinker` (needs Python 3.12+) |
 
@@ -449,6 +459,7 @@ PyBreeze/
 │   ├── __init__.py                    # Public API (start_editor, plugin re-exports)
 │   ├── __main__.py                    # Entry point (python -m pybreeze)
 │   ├── extend/
+│   │   ├── language_server/           # Keyword language server (python -m pybreeze.extend.language_server)
 │   │   ├── process_executor/          # Subprocess isolation layer
 │   │   │   ├── python_task_process_manager.py   # TaskProcessManager (core)
 │   │   │   ├── process_executor_utils.py        # build_process / start_process
@@ -461,7 +472,10 @@ PyBreeze/
 │   ├── pybreeze_ui/
 │   │   ├── editor_main/               # Main window + file tree context menu
 │   │   ├── menu/                      # Automation / install / tools / plugin menus
-│   │   ├── tools_gui/                 # cURL, HAR, JWT, diff, regex, … tool tabs
+│   │   ├── navigation/                # Navigation view of the side bar
+│   │   ├── tools_gui/                 # cURL, HAR, JWT, diff, regex, JSON editor, keywords, … tool tabs
+│   │   ├── mcp_gui/                   # MCP Client tab
+│   │   ├── report_gui/                # Report Viewer tab
 │   │   ├── diagram_editor/            # WYSIWYG diagram editor
 │   │   ├── extend_ai_gui/             # CoT review, prompt editors, skill send
 │   │   ├── connect_gui/               # SSH terminal + SFTP tree, AI review client
@@ -469,7 +483,8 @@ PyBreeze/
 │   │   ├── show_code_window/          # CodeWindow (run output)
 │   │   ├── dialog/                    # prthinker settings dialog
 │   │   └── syntax/                    # Automation keyword definitions
-│   └── utils/                         # curl/HAR parsing, headers, JWT, hashing,
+│   └── utils/                         # curl/HAR parsing, headers (and SARIF), JWT, hashing,
+│                                      # MCP client, execution reports, language service,
 │                                      # URL validation, logging, exceptions, …
 ├── exe/                               # Standalone launcher & the Nuitka build script
 ├── docs/                              # Sphinx documentation source; updates/ is the change log
@@ -501,11 +516,11 @@ PyBreeze/
 | `je_load_density` | Load and stress testing |
 | `je-mail-thunder` | Email automation |
 | `automation-file` | File operation automation |
-| `test_pioneer` (0.1.34 or later) | YAML-based test framework |
+| `test_pioneer` (0.1.38 or later) | YAML-based test framework |
 | `paramiko` (5.1.0) | SSH client support |
-| `jupyterlab` (4.6.6), `jupyter_server` (2.21.1) | Integrated notebook environment |
+| `jupyterlab` (4.6.7), `jupyter_server` (2.21.1) | Integrated notebook environment |
 | `requests` (2.34.2), `urllib3` (2.8.0) | The HTTP requests of the built-in tools and the AI panels |
-| `cryptography` (51.0.0) | Reading SSH private keys |
+| `cryptography` (51.0.1) | Reading SSH private keys |
 | `gitpython` (3.1.60 or later) | The editor's Git features |
 
 ### Development
