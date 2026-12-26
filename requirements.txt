@@ -5,12 +5,12 @@
 # What PyBreeze needs to run, kept in step with the dependencies in pyproject.toml
 # and dev.toml. It does not list pybreeze itself: that would install the published
 # build, so CI would be testing PyPI's code instead of the working tree.
-PySide6==6.12.0
+PySide6==6.12.1
 # 1.0.35 起有視窗外框、Variable Inspector 的變數來源，以及子行程環境的掛點（set_child_environment_provider）；
-# 它釘的是 PySide6==6.12.0，所以上面那一行要跟著它走
+# 它釘的是 PySide6==6.12.1，所以上面那一行要跟著它走
 # 1.0.35 is the first with the window's shell, a source of variables for the Variable
 # Inspector and the child environment hook (set_child_environment_provider); it pins
-# PySide6==6.12.0, which the line above has to follow
+# PySide6==6.12.1, which the line above has to follow
 je-editor>=1.0.35
 je_auto_control
 je_web_runner
